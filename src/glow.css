@@ -821,6 +821,18 @@
     sans-serif;
   color: #7c8798;
 }
+.mk-stat-opponent {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mk-stat-opponent span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .mk-review-card {
   width: 100%;
@@ -1070,6 +1082,12 @@
 .mk-dialog small {
   color: #7c8798;
   font-weight: 700;
+}
+.mk-dialog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .mk-dialog-close {
@@ -1641,6 +1659,11 @@
     700 12px "Nunito Variable",
     sans-serif;
   color: #7c8798;
+}
+.mk-hist-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }
 .mk-hist-end {
   display: flex;

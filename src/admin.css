@@ -99,7 +99,10 @@
   color: var(--adm-muted);
 }
 .adm .adm-muted-line {
-  display: block;
+  display: inline;
+}
+.adm .adm-muted-line + .adm-muted-line {
+  margin-left: 8px;
 }
 .adm .adm-cols {
   display: grid;

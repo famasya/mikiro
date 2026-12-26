@@ -119,16 +119,20 @@ function HistoryPage() {
                         />
                         <span className="mk-hist-meta">
                           <b>{MODES[r.mode] ?? r.mode}</b>
-                          <small>
-                            vs{" "}
-                            {COMPUTER.includes(r.mode) ? "Komputer" : "Pemain"}
-                          </small>
-                          <small>
-                            {new Date(r.ended).toLocaleTimeString("id-ID", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </small>
+                          <span className="mk-hist-sub">
+                            <small>
+                              vs{" "}
+                              {COMPUTER.includes(r.mode)
+                                ? "Komputer"
+                                : "Pemain"}
+                            </small>
+                            <small>
+                              {new Date(r.ended).toLocaleTimeString("id-ID", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </small>
+                          </span>
                         </span>
                         <span className="mk-hist-end">
                           <span className="mk-hist-chip">{result}</span>

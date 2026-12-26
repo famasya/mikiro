@@ -234,10 +234,12 @@ export function Lobby({
             "Lawan juga harus menyetujui."
           ) : t.other ? (
             <>
-              <b>{t.other}</b>
-              <small>
-                {Math.max(0, Math.ceil((t.until - Date.now()) / 1000))} detik
-              </small>
+              <span className="mk-dialog-meta">
+                <b>{t.other}</b>
+                <small>
+                  {Math.max(0, Math.ceil((t.until - Date.now()) / 1000))} detik
+                </small>
+              </span>
               <B
                 className="yellow"
                 disabled={t.ready}
