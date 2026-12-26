@@ -32,10 +32,9 @@ export function Glow({
           />
         </div>
 
-        <h1>Siap jadi juara kuis?</h1>
+        <h1>Siap Adu Otak?</h1>
         <p className="mk-hero-sub">
-          <span>8 detik per soal</span>
-          <span>Lawan pemain atau bot</span>
+          <span>Kuis trivia kilat ala Duel Otak.</span>
         </p>
 
         <button
