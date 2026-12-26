@@ -1,0 +1,48 @@
+{
+  "name": "mikiro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/init-local.mjs && vite --strictPort",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/auth.mjs && node tests/invite.mjs && node tests/pair.mjs && node tests/access.mjs && node tests/takeover.mjs",
+    "db:generate": "drizzle-kit generate",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.0",
+    "@fontsource/fredoka-one": "^6.0.0",
+    "@openrouter/ai-sdk-provider": "3.1.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "ai": "7.1.15",
+    "better-auth": "^1.7.32",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.5",
+    "lucide-react": "^1.96.0",
+    "prettier": "^3.10.3",
+    "radix-ui": "^1.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^26.6.12",
+    "cf": "^1.4.0",
+    "drizzle-kit": "^0.31.11",
+    "playwright": "^1.66.1"
+  }
+}

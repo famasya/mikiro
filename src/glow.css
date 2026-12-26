@@ -1,0 +1,1849 @@
+:root {
+  --mk-card-radius: 26px;
+  --mk-card-shadow: 0 12px 28px rgba(18, 66, 118, 0.16);
+  --mk-card-pad: 20px 18px;
+}
+
+/* ===== MIKIRO UNIFIED DESIGN SYSTEM (ADAPTED FROM REFERENCE STYLE) ===== */
+
+.mk-shell {
+  min-height: 100dvh;
+  color: #201938;
+  font-family: "Nunito Variable", sans-serif;
+  display: flex;
+  flex-direction: column;
+  background: #79ccea url("/art/landscape.webp") center bottom / cover no-repeat
+    fixed;
+}
+
+.mk-main {
+  width: min(460px, 92%);
+  margin: 0 auto 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.mk-header {
+  background: transparent;
+  border: 0;
+  padding: 14px 0 8px;
+}
+
+.mk-nav {
+  width: min(460px, 92%);
+  height: auto;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mk-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mk-nav .mk-account-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  max-width: min(260px, 56vw);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #201938;
+  box-shadow: 0 5px 14px #12427624;
+  font-size: 14px;
+  font-weight: 800;
+}
+.mk-nav .mk-account-pill.is-profile {
+  padding: 5px 10px 5px 5px;
+}
+.mk-nav .mk-account-pill svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.mk-account-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: #eee6ff;
+  color: #6844be;
+  overflow: hidden;
+}
+.mk-account-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.mk-account-avatar img[hidden] {
+  display: none;
+}
+.mk-account-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mk-nav-right:empty {
+  width: 42px;
+}
+
+.mk-brand {
+  height: 34px;
+  display: block;
+}
+
+.mk-icon-pill {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  color: #201938;
+  box-shadow: 0 5px 14px rgba(18, 66, 118, 0.14);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mk-icon-pill:active,
+.mk-circle-btn:active,
+.mk-dialog-close:active {
+  transform: scale(0.97);
+}
+
+/* Shared Pills & Buttons */
+
+.mk-cta-orange {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  min-height: 50px;
+  padding: 10px 20px;
+  background: linear-gradient(180deg, #ff9938 0%, #f5680c 100%);
+  color: #ffffff;
+  font:
+    400 18px "Fredoka One",
+    sans-serif;
+  box-shadow:
+    0 6px 0 #c24b00,
+    0 10px 20px rgba(245, 104, 12, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.12s ease;
+}
+
+.mk-cta-orange:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #c24b00,
+    0 12px 22px rgba(245, 104, 12, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.mk-cta-orange:active {
+  transform: translateY(6px);
+  transition-duration: 75ms;
+  box-shadow:
+    0 0 0 #c24b00,
+    0 4px 10px rgba(245, 104, 12, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.mk-cta-orange:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.mk-cta-orange.is-compact {
+  min-height: 44px;
+  font-size: 16px;
+  width: auto;
+  padding: 8px 20px;
+}
+
+.mk-btn-soft,
+.mk-btn-danger {
+  --mk-edge: #cfdae5;
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: #eef3f8;
+  color: #3d485a;
+  font:
+    800 14px "Nunito Variable",
+    sans-serif;
+  box-shadow:
+    0 5px 0 var(--mk-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mk-btn-soft:hover,
+.mk-btn-danger:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 var(--mk-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.mk-btn-soft:active,
+.mk-btn-danger:active {
+  transform: translateY(5px);
+  transition-duration: 75ms;
+  box-shadow:
+    0 0 0 var(--mk-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.mk-btn-soft:disabled,
+.mk-btn-danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.mk-btn-danger {
+  --mk-edge: #e5b8b8;
+  width: 100%;
+  background: #ffecec;
+  color: #b42318;
+}
+
+.mk-circle-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #201938;
+  box-shadow: 0 4px 12px rgba(18, 66, 118, 0.18);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mk-toast {
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  background: #ffecec;
+  color: #b42318;
+  padding: 10px 14px;
+  font:
+    800 13px "Nunito Variable",
+    sans-serif;
+  box-shadow: 0 6px 16px rgba(180, 35, 24, 0.14);
+}
+
+/* Home */
+.mk-home {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mk-hero-card,
+.mk-challenge-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--mk-card-radius);
+  padding: var(--mk-card-pad);
+  box-shadow: var(--mk-card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.mk-hero-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin: 2px 0;
+}
+
+.mk-hero-mascot {
+  width: 110px;
+  height: auto;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.14));
+}
+
+.mk-hero-card h1 {
+  font:
+    400 28px "Fredoka One",
+    sans-serif;
+  color: #201938;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.mk-hero-sub {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font:
+    700 13px "Nunito Variable",
+    sans-serif;
+  color: #6b7688;
+  margin: 0 0 6px;
+}
+
+.mk-challenge-card h2 {
+  font:
+    400 20px "Fredoka One",
+    sans-serif;
+  margin: 0;
+}
+
+.mk-challenge-card p {
+  font:
+    700 13px "Nunito Variable",
+    sans-serif;
+  color: #6b7688;
+  margin: 0;
+}
+
+.mk-challenge-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Game mode cards */
+.mk-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mk-mode-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--mk-card-radius);
+  padding: 14px 8px;
+  box-shadow:
+    0 5px 0 #d9e4ef,
+    0 8px 18px rgba(18, 66, 118, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mk-mode-card:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #d9e4ef,
+    0 10px 20px rgba(18, 66, 118, 0.13);
+}
+
+.mk-mode-card:not(:disabled):active {
+  transform: translateY(5px);
+  transition-duration: 75ms;
+  box-shadow:
+    0 0 0 #d9e4ef,
+    0 4px 10px rgba(18, 66, 118, 0.1);
+}
+
+.mk-mode-icon {
+  width: 48px;
+  filter: drop-shadow(0 4px 3px #15478822);
+}
+
+.mk-mode-card.is-locked {
+  position: relative;
+  cursor: not-allowed;
+  background: #f7f9fd;
+  box-shadow: 0 4px 0 #d9e4ef;
+}
+.mk-mode-card.is-locked .mk-mode-icon {
+  opacity: 0.6;
+}
+.mk-mode-card.is-locked b {
+  color: #53627b;
+}
+.mk-mode-card.is-locked .mk-mode-lock {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #78859a;
+  width: 15px;
+  height: 15px;
+}
+.mk-mode-card b {
+  font:
+    800 13px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+}
+
+.mk-mode-card small {
+  font:
+    700 11px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+  gap: 0;
+}
+
+/* ===== QUIZ CARD (HOME SAMPLE + LIVE MATCH) ===== */
+.mk-quiz-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--mk-card-radius);
+  padding: var(--mk-card-pad);
+  box-shadow: var(--mk-card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.mk-quiz-card h3 {
+  font:
+    400 21px "Fredoka One",
+    sans-serif;
+  color: #201938;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.mk-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.mk-choice {
+  --mk-edge: #d5dfe9;
+  background: #ffffff;
+  border: 2px solid #e4ebf3;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--mk-edge);
+  min-height: 60px;
+  padding: 10px 14px;
+  font:
+    800 14px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mk-choice:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--mk-edge);
+}
+
+.mk-choice:not(:disabled):active {
+  transform: translateY(5px);
+  transition-duration: 75ms;
+  box-shadow: 0 0 0 var(--mk-edge);
+}
+
+.mk-choice:disabled {
+  cursor: default;
+}
+
+.mk-choice:focus {
+  outline: none;
+}
+
+.mk-choice u {
+  text-decoration: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eef3f8;
+  color: #5b677a;
+  font:
+    800 12px "Nunito Variable",
+    sans-serif;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mk-choice.chosen {
+  --mk-edge: #7f4ee8;
+  background: #f3ebff;
+  border-color: #9b6bff;
+}
+
+.mk-choice.chosen u {
+  background: #7f4ee8;
+  color: #ffffff;
+}
+
+.mk-choice.good {
+  --mk-edge: #239b41;
+  background: #e7fbe9;
+  border-color: #35c759;
+}
+
+.mk-choice.good u {
+  background: #35c759;
+  color: #ffffff;
+}
+
+.mk-choice.bad {
+  --mk-edge: #d6363b;
+  background: #ffecec;
+  border-color: #ff5a5f;
+}
+
+.mk-choice.bad u {
+  background: #ff5a5f;
+  color: #ffffff;
+}
+
+.mk-feedback {
+  width: 100%;
+  background: #f4f8fc;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font:
+    700 13px "Nunito Variable",
+    sans-serif;
+  color: #374151;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mk-feedback p {
+  margin: 0;
+}
+
+.mk-feedback-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mk-feedback-head svg {
+  flex: none;
+}
+
+.mk-feedback.good .mk-feedback-head svg {
+  color: #239b41;
+}
+
+.mk-feedback.bad .mk-feedback-head svg {
+  color: #d6363b;
+}
+
+.mk-feedback.idle .mk-feedback-head svg {
+  color: #8a94a6;
+}
+
+.mk-feedback-why {
+  font-weight: 600;
+  color: #4f5b70;
+}
+
+/* Match Top Bar */
+.mk-match-shell .mk-main {
+  margin-top: 16px;
+}
+
+/* Live questions get a wider canvas and larger touch targets. */
+.mk-match-shell.is-playing .mk-main {
+  width: min(540px, 94%);
+}
+
+.mk-match-shell.is-playing .mk-quiz-card {
+  padding: 24px;
+  gap: 16px;
+}
+
+.mk-match-shell.is-playing .mk-quiz-card h3 {
+  font-size: 24px;
+}
+
+.mk-match-shell.is-playing .mk-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mk-match-shell.is-playing .mk-choice {
+  min-height: 78px;
+  padding: 16px 18px;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.mk-match-shell.is-playing .mk-choice u {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.mk-match-shell.is-playing .mk-choice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mk-match-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mk-progress-wrap {
+  flex: 1;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.mk-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb82e 0%, #ff7a18 100%);
+  transition: width 0.25s ease;
+}
+
+.mk-timer {
+  width: 100%;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.mk-timer-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5dd97b 0%, #2eb846 100%);
+  transition:
+    width 150ms linear,
+    background 200ms ease;
+}
+
+.mk-timer.is-low .mk-timer-fill {
+  background: linear-gradient(90deg, #ff8a8a 0%, #ff3b41 100%);
+}
+
+.mk-stat-pill {
+  background: #ffffff;
+  color: #201938;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font:
+    800 13px "Nunito Variable",
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(18, 66, 118, 0.16);
+  white-space: nowrap;
+}
+
+/* ===== VICTORY / RESULT SCREEN ===== */
+.mk-match-shell.is-end {
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 24%,
+      rgba(255, 255, 255, 0.06) 0deg 15deg,
+      transparent 15deg 30deg
+    ),
+    radial-gradient(circle at 50% 24%, #26b8a2 0%, #128574 65%, #0c695b 100%);
+}
+
+.mk-match-shell.is-end .mk-main,
+.mk-result-wrap {
+  flex: 1;
+}
+
+.mk-result-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  color: #ffffff;
+}
+
+.mk-result-top {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.mk-stars-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: -6px;
+}
+
+.mk-trophy-hero img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.25));
+}
+
+.mk-result-wrap h2 {
+  font:
+    400 30px "Fredoka One",
+    sans-serif;
+  color: #ffffff;
+  margin: 0;
+}
+
+.mk-result-sub {
+  font:
+    700 14px "Nunito Variable",
+    sans-serif;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0;
+}
+.mk-result-sub.is-split {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mk-stats-card {
+  width: 100%;
+  background: #ffffff;
+  color: #201938;
+  border-radius: var(--mk-card-radius);
+  padding: 16px 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  box-shadow: var(--mk-card-shadow);
+}
+
+.mk-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mk-stat-col + .mk-stat-col {
+  border-left: 1px solid #e8eef5;
+}
+
+.mk-stat-col b {
+  font:
+    400 22px "Fredoka One",
+    sans-serif;
+  color: #201938;
+}
+
+.mk-stat-col span {
+  font:
+    700 11px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+
+.mk-review-card {
+  width: 100%;
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--mk-card-radius);
+  padding: var(--mk-card-pad);
+  text-align: left;
+  color: #201938;
+  box-shadow: var(--mk-card-shadow);
+  display: grid;
+  gap: 10px;
+}
+
+.mk-flash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mk-flash-head b {
+  font:
+    400 16px "Fredoka One",
+    sans-serif;
+}
+
+.mk-flash-head span {
+  font:
+    900 12px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+
+.mk-flash-q {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font:
+    800 15px "Nunito Variable",
+    sans-serif;
+  line-height: 1.4;
+  color: #201938;
+}
+
+.mk-flash-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mk-flash-box {
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.mk-flash-box span {
+  font:
+    900 10px "Nunito Variable",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.mk-flash-box b {
+  font:
+    900 14px "Nunito Variable",
+    sans-serif;
+}
+
+.mk-flash-box.you.ok {
+  background: #dcf8ec;
+  color: #14793f;
+}
+
+.mk-flash-box.you.bad {
+  background: #ffe4e8;
+  color: #c0341d;
+}
+
+.mk-flash-box.key {
+  background: #e8f1fd;
+  color: #1b5fc4;
+}
+
+.mk-flash-why {
+  margin: 0;
+  font:
+    600 12.5px "Nunito Variable",
+    sans-serif;
+  color: #4f5b70;
+  line-height: 1.5;
+}
+
+.mk-flash-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mk-flash-arrow {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: #eef3f8;
+  color: #3d485a;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mk-flash-arrow:hover:not(:disabled) {
+  background: #e0e9f2;
+}
+
+.mk-flash-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mk-flash-dots {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mk-flash-dot {
+  width: 12px;
+  height: 12px;
+  min-height: 12px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.mk-flash-dot.ok {
+  background: #2eb846;
+}
+
+.mk-flash-dot.bad {
+  background: #ff5a6e;
+}
+
+.mk-flash-dot.is-active {
+  transform: scale(1.5);
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 3.5px #201938;
+}
+
+.mk-flash-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mk-flash-stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font:
+    900 11px "Nunito Variable",
+    sans-serif;
+  color: #8a94a6;
+}
+
+.mk-flash-report {
+  min-height: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #e4ebf3;
+  background: #ffffff;
+  box-shadow: none;
+  color: #7c8798;
+  font:
+    800 11.5px "Nunito Variable",
+    sans-serif;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mk-flash-report:hover {
+  border-color: #ff5a6e;
+  color: #ff5a6e;
+}
+
+.mk-result-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.mk-result-actions > .mk-circle-btn {
+  position: relative;
+  top: 3px;
+}
+
+/* ===== DIALOGS / MODALS ===== */
+.mk-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 40;
+}
+
+.mk-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, 92%);
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #201938;
+  border: 0;
+  border-radius: 26px;
+  padding: 22px 20px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mk-dialog small {
+  color: #7c8798;
+  font-weight: 700;
+}
+
+.mk-dialog-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef3f8;
+  color: #3d485a;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+
+.mk-dialog-title {
+  font:
+    400 22px "Fredoka One",
+    sans-serif;
+  margin: 0;
+  color: #201938;
+}
+
+.mk-dialog-body,
+.mk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mk-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font:
+    800 13px "Nunito Variable",
+    sans-serif;
+  color: #4f5b70;
+}
+
+.mk-dialog input,
+.mk-dialog select {
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font:
+    700 15px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+  background: #f8fafc;
+}
+
+.mk-home-shell {
+  --page: min(460px, 92%);
+  --space: 20px;
+}
+.mk-home-shell .mk-nav,
+.mk-home-shell .mk-main {
+  width: var(--page);
+}
+.mk-home-shell .mk-main {
+  gap: var(--space);
+  margin-bottom: 26px;
+}
+.mk-home {
+  gap: var(--space);
+}
+.mk-header {
+  padding: 20px 0;
+}
+.mk-nav-right {
+  flex: none;
+}
+.mk-hero-card {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#fff3cb, white 62%);
+  border: 0;
+  box-shadow: var(--mk-card-shadow);
+  padding: var(--mk-card-pad);
+}
+.mk-hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 5deg at 50% 39%,
+    #ffcb5055 0deg 12deg,
+    transparent 12deg 24deg
+  );
+  mask-image: linear-gradient(black, transparent 62%);
+}
+.mk-hero-art {
+  position: relative;
+}
+.mk-hero-mascot {
+  width: 175px;
+  height: auto;
+}
+.mk-hero-card h1 {
+  font-size: clamp(23px, 7vw, 34px);
+  letter-spacing: -0.5px;
+}
+.mk-hero-sub {
+  color: #55617a;
+}
+.mk-mode-card {
+  padding: 14px 2px;
+  gap: 3px;
+}
+.mk-mode-card b {
+  font-size: 15px;
+}
+.mk-mode-card small {
+  color: #53627b;
+}
+/* Papan juara */
+.mk-board-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--mk-card-radius);
+  padding: var(--mk-card-pad);
+  box-shadow: var(--mk-card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mk-board-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.mk-board-head > img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+}
+.mk-board-title {
+  min-width: 0;
+  flex: 1;
+}
+.mk-board-title h3 {
+  font:
+    400 21px "Fredoka One",
+    sans-serif;
+  color: #201938;
+  margin: 0;
+}
+.mk-board-title small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font:
+    700 11.5px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+.mk-board-subtitle {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mk-board-subtitle small {
+  display: inline;
+}
+.mk-board-subtitle small:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+.mk-mode-daily {
+  position: relative;
+}
+.mk-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: #fff2d9;
+  color: #9b591b;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.mk-mode-card .mk-streak-badge svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+.mk-board-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: #f0f3f8;
+  border-radius: 13px;
+  padding: 4px;
+}
+.mk-board-tabs button {
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: #68748a;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+.mk-board-tabs button[aria-pressed="true"] {
+  background: #fff;
+  border-color: #e0d7f7;
+  color: #6844be;
+  box-shadow: 0 1px 3px #192a420c;
+}
+.mk-board-tabs button:hover:not(:disabled) {
+  filter: none;
+  color: #6844be;
+}
+.mk-bot-opponent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  color: #201938;
+  border-radius: 22px;
+  padding: 8px 14px 8px 8px;
+  box-shadow: 0 8px 20px rgba(18, 66, 118, 0.14);
+}
+.mk-bot-avatar {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff3cb 0%, #ffe08a 100%);
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.mk-bot-avatar img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.mk-bot-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mk-bot-name {
+  display: block;
+  font:
+    800 15px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk-bot-level {
+  display: block;
+  font:
+    700 12px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+.mk-bot-mode {
+  flex-shrink: 0;
+  font:
+    800 12px "Nunito Variable",
+    sans-serif;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #efeaff;
+  color: #6844be;
+  white-space: nowrap;
+}
+.mk-share-whatsapp {
+  display: block;
+  background: #e2f8e9;
+  color: #17663b;
+  border: 2px solid #84cea0;
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.mk-board-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 220px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.mk-board-content > .mk-board-list {
+  flex-shrink: 0;
+}
+.mk-board-content > .mk-board-note {
+  flex-shrink: 0;
+}
+.mk-board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mk-board-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f4f8fc;
+  border-radius: 16px;
+  padding: 8px 12px;
+}
+.mk-board-list li.is-me {
+  background: #f3ebff;
+  box-shadow: inset 0 0 0 2px #9b6bff;
+}
+.mk-board-list li.is-far {
+  margin-top: 8px;
+}
+.mk-board-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e3eaf3;
+  color: #5b677a;
+  font:
+    800 12.5px "Nunito Variable",
+    sans-serif;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.mk-board-list li:nth-child(1) .mk-board-rank {
+  background: #ffd43b;
+  color: #6b4a00;
+}
+.mk-board-list li:nth-child(2) .mk-board-rank {
+  background: #d9e2ec;
+  color: #47586b;
+}
+.mk-board-list li:nth-child(3) .mk-board-rank {
+  background: #f2b98d;
+  color: #7c451b;
+}
+.mk-board-name {
+  flex: 1;
+  min-width: 0;
+  font:
+    800 14px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mk-board-name em {
+  font-style: normal;
+  font:
+    800 10px "Nunito Variable",
+    sans-serif;
+  background: #9b6bff;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+}
+.mk-board-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+.mk-board-score b {
+  margin: 0;
+  font:
+    800 13px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+}
+.mk-board-score small {
+  font:
+    700 11px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+.mk-board-note {
+  display: block;
+  margin: 0;
+  text-align: center;
+  font:
+    700 12px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+.mk-board-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 12px 6px 6px;
+}
+.mk-board-empty img {
+  width: 52px;
+}
+.mk-board-empty p {
+  display: block;
+  margin: 0;
+  font:
+    700 13px "Nunito Variable",
+    sans-serif;
+  color: #4f5b70;
+  max-width: 300px;
+}
+
+.mk-board-action {
+  min-height: 40px;
+  padding: 9px 18px;
+  font-size: 14px;
+}
+
+/* Riwayat pertandingan */
+.mk-history-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--mk-card-radius);
+  padding: var(--mk-card-pad);
+  box-shadow: var(--mk-card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mk-history-card h1 {
+  font:
+    400 23px "Fredoka One",
+    sans-serif;
+  color: #201938;
+  margin: 0;
+  letter-spacing: 0;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.mk-hist-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mk-hist-stat {
+  --edge: #0f8a52;
+  border-radius: 22px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #3fd68c 0%, #1fb571 100%);
+  box-shadow: 0 6px 0 var(--edge);
+}
+.mk-hist-stat b {
+  display: block;
+  margin: 0;
+  font:
+    400 36px/1 "Fredoka One",
+    sans-serif;
+  color: inherit;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+.mk-hist-stat span {
+  font:
+    800 13px "Nunito Variable",
+    sans-serif;
+  color: inherit;
+  opacity: 0.92;
+}
+.mk-hist-stat.is-draw {
+  --edge: #c98a0e;
+  color: #201938;
+  background: linear-gradient(180deg, #ffe066 0%, #ffc233 100%);
+}
+.mk-hist-stat.is-draw b {
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.mk-hist-stat.is-loss {
+  --edge: #c92a40;
+  background: linear-gradient(180deg, #ff7f8e 0%, #ff4d63 100%);
+}
+.mk-hist-day {
+  display: block;
+  margin: 10px 2px 0;
+  font:
+    800 12px "Nunito Variable",
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7c8798;
+}
+.mk-hist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mk-hist-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f7f9fc;
+  border-radius: 18px;
+  padding: 10px 14px 10px 10px;
+  box-shadow: inset 0 0 0 1.5px #eef2f7;
+}
+.mk-hist-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
+  padding: 4px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgba(18, 66, 118, 0.1);
+}
+.mk-hist-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mk-hist-meta b {
+  display: block;
+  margin: 0;
+  font:
+    800 14.5px "Nunito Variable",
+    sans-serif;
+  color: #201938;
+}
+.mk-hist-meta small {
+  font:
+    700 12px "Nunito Variable",
+    sans-serif;
+  color: #7c8798;
+}
+.mk-hist-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.mk-hist-chip {
+  font:
+    800 11px "Nunito Variable",
+    sans-serif;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.mk-hist-list li.is-win .mk-hist-chip {
+  background: #dcf8ec;
+  color: #14793f;
+}
+.mk-hist-list li.is-draw .mk-hist-chip {
+  background: #fff3cf;
+  color: #8a5f00;
+}
+.mk-hist-list li.is-loss .mk-hist-chip {
+  background: #ffe4e8;
+  color: #c0341d;
+}
+.mk-hist-list li.is-void {
+  background: #fafbfd;
+  box-shadow: inset 0 0 0 1.5px #f0f3f7;
+}
+.mk-hist-list li.is-void .mk-hist-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.mk-hist-list li.is-void .mk-hist-chip {
+  background: #e3eaf3;
+  color: #5b677a;
+}
+.mk-hist-list li.is-void .mk-hist-meta b,
+.mk-hist-list li.is-void .mk-hist-score {
+  color: #8a94a6;
+}
+.mk-hist-score {
+  display: block;
+  margin: 0;
+  font:
+    400 18px "Fredoka One",
+    sans-serif;
+  color: #201938;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 840px) {
+  .mk-home-shell {
+    --page: min(960px, 92%);
+    --space: 24px;
+  }
+  .mk-header {
+    padding: clamp(22px, 5vh, 64px) 0 26px;
+  }
+  .mk-home-shell .mk-main {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+  }
+  .mk-challenge-card {
+    grid-column: 1 / -1;
+  }
+  .mk-home-shell .mk-board-card {
+    align-self: start;
+    padding: 24px;
+    gap: 16px;
+  }
+  .mk-home-shell .mk-board-title h3 {
+    font-size: 24px;
+  }
+  .mk-hero-card {
+    flex: 1;
+    justify-content: center;
+    padding: 24px 36px 32px;
+  }
+  .mk-hero-mascot {
+    width: 200px;
+  }
+  .mk-mode-card small {
+    font-size: 13px;
+  }
+  .mk-home-shell .mk-main {
+    margin-bottom: 36px;
+  }
+}
+.mk-choice u {
+  flex-shrink: 0;
+}
+@media (max-width: 359px) {
+  .mk-mode-card b {
+    font-size: 13px;
+  }
+  .mk-mode-card small {
+    font-size: 10px;
+  }
+  .mk-home-shell .mk-choices {
+    grid-template-columns: 1fr;
+  }
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.account p {
+  display: block;
+  margin: 0;
+  font:
+    700 13px "Nunito Variable",
+    sans-serif;
+  color: #4f5b70;
+}
+.mk-google-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 12px 0;
+  border: 1px solid #dce2eb;
+  background: #ffffff;
+  box-shadow: 0 5px 0 #dbe1e9;
+  color: #293246;
+  font-weight: 800;
+  border-radius: 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mk-google-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #dbe1e9;
+}
+.mk-google-button:active {
+  transform: translateY(5px);
+  transition-duration: 75ms;
+  box-shadow: 0 0 0 #dbe1e9;
+}
+.mk-google-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.mk-google-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.mk-board-skel li {
+  pointer-events: none;
+}
+.mk-board-skel .mk-board-rank,
+.mk-board-skel .mk-board-name,
+.mk-board-skel .mk-board-score {
+  background: #e3eaf3;
+  border-radius: 8px;
+  color: transparent;
+  animation: mk-board-pulse 1.4s ease-in-out infinite;
+}
+.mk-board-skel .mk-board-name {
+  height: 14px;
+  width: 55%;
+}
+.mk-board-skel .mk-board-score {
+  width: 64px;
+  height: 34px;
+}
+@keyframes mk-board-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-board-skel .mk-board-rank,
+  .mk-board-skel .mk-board-name,
+  .mk-board-skel .mk-board-score {
+    animation: none;
+  }
+}
+
+.mk-hist-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+@media (min-width: 840px) {
+  .mk-home-shell .mk-hist-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

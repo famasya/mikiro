@@ -1,0 +1,545 @@
+/* Admin dashboard. Scoped under .adm and class selectors so it overrides the
+   game-wide element rules in style.css (h1 stroke, section padding, p flex, etc.). */
+.adm {
+  --adm-ink: #201938;
+  --adm-muted: #66718a;
+  --adm-line: #e7e0d2;
+  --adm-soft: #faf7f1;
+  --adm-purple: #6742df;
+  --adm-purple-dark: #5532c4;
+  --adm-danger: #b42318;
+  --adm-ok: #17743a;
+  min-height: 100dvh;
+  color: var(--adm-ink);
+  font:
+    600 14px/1.45 "Nunito Variable",
+    sans-serif;
+  padding-bottom: 48px;
+}
+
+.adm .adm-top {
+  background: #fffdf7;
+  border: 0;
+  border-bottom: 1px solid var(--adm-line);
+}
+.adm .adm-top-in {
+  width: min(1200px, 100% - 32px);
+  margin: 0 auto;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.adm .adm-eyebrow {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--adm-purple);
+}
+.adm .adm-title {
+  display: block;
+  margin: 0;
+  font:
+    400 22px/1.15 "Fredoka One",
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--adm-ink);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  paint-order: normal;
+}
+
+.adm .adm-main {
+  width: min(1200px, 100% - 32px);
+  margin: 24px auto 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.adm .adm-card {
+  background: #fff;
+  border: 1px solid var(--adm-line);
+  border-radius: 26px;
+  box-shadow: 0 12px 28px rgba(18, 66, 118, 0.16);
+  padding: 20px 18px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.adm .adm-narrow {
+  max-width: 480px;
+  width: 100%;
+  margin: 32px auto;
+}
+.adm .adm-card-title {
+  display: block;
+  margin: 0;
+  font:
+    400 18px/1.2 "Fredoka One",
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--adm-ink);
+}
+.adm .adm-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--adm-muted);
+}
+.adm .adm-muted {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--adm-muted);
+}
+.adm .adm-muted-line {
+  display: block;
+}
+.adm .adm-cols {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 980px) {
+  .adm .adm-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adm .adm-kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.adm .adm-kpi {
+  background: #fff;
+  border: 1px solid var(--adm-line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.adm .adm-kpi-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--adm-muted);
+}
+.adm .adm-kpi-value {
+  font:
+    400 28px/1.15 "Fredoka One",
+    sans-serif;
+  color: var(--adm-ink);
+  font-variant-numeric: tabular-nums;
+}
+.adm .adm-kpi-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--adm-muted);
+}
+
+.adm .adm-scroll {
+  overflow: auto;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+}
+.adm .adm-scroll-tall {
+  max-height: 380px;
+}
+.adm .adm-scroll-xl {
+  max-height: 560px;
+}
+.adm .adm-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+.adm .adm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--adm-soft);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--adm-muted);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--adm-line);
+  white-space: nowrap;
+}
+.adm .adm-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1ece3;
+  vertical-align: middle;
+  text-align: left;
+}
+.adm .adm-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.adm .adm-table tfoot td {
+  background: var(--adm-soft);
+  font-weight: 900;
+  border-top: 1px solid var(--adm-line);
+}
+.adm .adm-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.adm .adm-table .adm-num {
+  text-align: right;
+}
+.adm .adm-table .adm-wrap {
+  min-width: 180px;
+  max-width: 420px;
+  white-space: normal;
+}
+.adm .adm-table .adm-q {
+  display: block;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--adm-ink);
+}
+.adm .adm-table .adm-decide td {
+  background: #fbf9f4;
+}
+.adm .adm-decide-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.adm .adm-decide-form .adm-input {
+  flex: 1 1 260px;
+  width: auto;
+}
+
+.adm .adm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  background: #eef3f8;
+  color: #3d485a;
+}
+.adm .adm-badge.is-danger {
+  background: #ffecec;
+  color: var(--adm-danger);
+}
+
+.adm .adm-empty {
+  padding: 24px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--adm-muted);
+  border: 1px dashed #d9d2c3;
+  border-radius: 12px;
+}
+
+.adm .adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid #d9d2c3;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--adm-ink);
+  box-shadow: none;
+  font:
+    800 14px "Nunito Variable",
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+.adm .adm-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.adm .adm-btn:hover:not(:disabled) {
+  background: var(--adm-soft);
+  filter: none;
+}
+.adm .adm-btn:focus-visible,
+.adm .adm-input:focus-visible {
+  outline: 3px solid #cbbcff;
+  outline-offset: 2px;
+}
+.adm .adm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.adm .adm-btn-sm {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.adm .adm-btn-primary {
+  background: var(--adm-purple);
+  border-color: var(--adm-purple);
+  color: #fff;
+}
+.adm .adm-btn-primary:hover:not(:disabled) {
+  background: var(--adm-purple-dark);
+}
+.adm .adm-btn-danger {
+  background: #fff1f1;
+  border-color: #f0c2c2;
+  color: var(--adm-danger);
+}
+.adm .adm-btn-danger:hover:not(:disabled) {
+  background: #ffe4e4;
+}
+.adm .adm-btn-ok {
+  background: #ecf9f0;
+  border-color: #bfe8cd;
+  color: var(--adm-ok);
+}
+.adm .adm-btn-ok:hover:not(:disabled) {
+  background: #dcf4e4;
+}
+
+.adm .adm-sync {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+}
+.adm .adm-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: end;
+  min-height: 40px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--adm-ink);
+}
+.adm .adm-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: inline-block;
+  accent-color: var(--adm-purple);
+}
+.adm .adm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.adm .adm-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--adm-muted);
+}
+.adm .adm-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #d9d2c3;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--adm-ink);
+  font:
+    700 14px "Nunito Variable",
+    sans-serif;
+}
+.adm .adm-input:focus {
+  border-color: var(--adm-purple);
+}
+
+.adm .adm-notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.adm .adm-notice.is-ok {
+  background: #ecf9f0;
+  color: #17603a;
+}
+.adm .adm-notice.is-error {
+  background: #ffecec;
+  color: var(--adm-danger);
+}
+
+.adm .adm-bar {
+  height: 8px;
+  min-width: 80px;
+  flex: 1;
+  border-radius: 999px;
+  background: #eceef4;
+  overflow: hidden;
+}
+.adm .adm-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--adm-purple);
+}
+.adm .adm-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.adm .adm-meter .adm-num {
+  min-width: 44px;
+}
+.adm .adm-slots {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  align-content: start;
+}
+.adm .adm-slot {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .adm .adm-top-in,
+  .adm .adm-main {
+    width: min(1200px, 100% - 24px);
+  }
+  .adm .adm-card {
+    padding: 16px;
+  }
+  .adm .adm-title {
+    font-size: 19px;
+  }
+  .adm .adm-kpi-value {
+    font-size: 24px;
+  }
+  .adm .adm-table th,
+  .adm .adm-table td {
+    padding: 8px 10px;
+  }
+}
+
+.adm .adm-top-in.adm-tabs {
+  height: auto;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 0;
+  padding-bottom: 12px;
+}
+.adm .adm-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--adm-muted);
+  font:
+    800 14px "Nunito Variable",
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adm .adm-tab:hover {
+  background: var(--adm-soft);
+  color: var(--adm-ink);
+}
+.adm .adm-tab.is-active {
+  background: var(--adm-purple);
+  color: #fff;
+}
+.adm .adm-tab:focus-visible {
+  outline: 3px solid #cbbcff;
+  outline-offset: 2px;
+}
+.adm .adm-filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+}
+.adm .adm-span-2 {
+  grid-column: span 2;
+}
+.adm .adm-filters .adm-btn {
+  justify-self: start;
+}
+.adm .adm-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.adm .adm-opts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--adm-muted);
+}
+.adm .adm-opt.is-correct {
+  color: var(--adm-ok);
+  font-weight: 900;
+}
+.adm .adm-opt.is-correct::before {
+  content: "✓ ";
+}
+.adm .adm-badge.is-ok {
+  background: #ecf9f0;
+  color: var(--adm-ok);
+}
+@media (max-width: 640px) {
+  .adm .adm-span-2 {
+    grid-column: auto;
+  }
+}
+
+.adm .adm-bulk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.adm .adm-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

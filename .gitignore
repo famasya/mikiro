@@ -1,0 +1,11 @@
+node_modules
+dist
+.tanstack
+.output
+.cloudflare
+.dev.vars
+.env*
+
+.dev.vars.*
+
+.DS_Store
