@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, Navigate } from "@tanstack/react-router";
+import type { HomeSummary } from "../edge/home";
 import type { View } from "../packages/core";
 import { uuidv7 } from "../packages/uuid";
 import { Button as B } from "./components/ui/button";
@@ -40,6 +41,7 @@ type Reply = {
   more?: boolean;
   totals?: { win: number; draw: number; loss: number } | null;
   board?: BoardData;
+  home?: HomeSummary;
   frame?: Frame;
 };
 let guest: Promise<boolean> | null = null;
@@ -704,7 +706,9 @@ export function MatchScreen({
                           : "join",
                   )
                 }
-                disabled={online.anonymous && view.mode !== "practice"}
+                disabled={
+                  (online.anonymous && view.mode !== "practice") || daily
+                }
                 aria-label={computer ? "Main lagi" : "Cari lawan"}
                 title={computer ? "Main lagi" : "Cari lawan"}
               >
@@ -775,9 +779,7 @@ export function MatchScreen({
                   />
                 </span>
                 <span className="mk-bot-info">
-                  <span className="mk-bot-name">
-                    {view.bot?.name ?? "Komputer"}
-                  </span>
+                  <span className="mk-bot-name">{opponent}</span>
                   <span className="mk-bot-level">
                     {view.bot?.level ?? "Bot"}
                   </span>
@@ -891,6 +893,7 @@ export function Leaderboard({
     Partial<Record<typeof category, BoardData>>
   >({});
   const b = boards[category];
+  const played = category === "daily" && !!b?.playedToday;
   useEffect(() => setBoards({}), [anonymous]);
   const boardLabel =
     category === "human"
@@ -1012,9 +1015,10 @@ export function Leaderboard({
             {!anonymous && (
               <button
                 className="mk-cta-orange is-compact mk-board-action"
+                disabled={played}
                 onClick={start}
               >
-                {actionLabel}
+                {played ? "Sudah dimainkan" : actionLabel}
               </button>
             )}
           </div>

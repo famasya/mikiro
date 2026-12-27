@@ -1,5 +1,11 @@
 import { Account } from "../account";
 import { api, Leaderboard, Lobby, useOnline } from "../online";
+import {
+  useHomeSummary,
+  PlayerProgress,
+  DailyMissions,
+  PopularCategories,
+} from "../home-summary";
 import { Glow } from "../glow";
 import {
   useLocation,
@@ -38,6 +44,7 @@ function Game() {
       playedToday: boolean;
     }>();
   const online = useOnline(N, () => M(""));
+  const summary = useHomeSummary(online.ready, online.anonymous);
   const invitation = new URLSearchParams(searchString).get("invite");
   const dailyLink = new URLSearchParams(searchString).has("daily");
   const play = () => {
@@ -165,35 +172,59 @@ function Game() {
               </p>
               <button
                 className="mk-cta-orange"
-                disabled={!hydrated}
+                disabled={
+                  !hydrated ||
+                  (!online.anonymous && !!dailyActivity?.playedToday)
+                }
                 onClick={() =>
                   online.anonymous ? M("Masuk") : online.act("daily")
                 }
               >
-                {online.anonymous ? "Masuk / Daftar" : "Mulai kuis harian"}
+                {online.anonymous
+                  ? "Masuk / Daftar"
+                  : dailyActivity?.playedToday
+                    ? "Sudah dimainkan"
+                    : "Mulai kuis harian"}
               </button>
             </section>
           )}
 
-          <Glow
-            play={play}
-            anonymous={online.anonymous}
-            dailyActivity={dailyActivity}
-            bot={() => online.act("bot")}
-            daily={() => online.act("daily")}
-            invite={invite}
-            duel={() => online.act("join")}
-            login={() => M("Masuk")}
-          />
+          <div className="mk-home-column">
+            <Glow
+              duels={summary?.duels}
+              play={play}
+              anonymous={online.anonymous}
+              dailyActivity={dailyActivity}
+              bot={() => online.act("bot")}
+              daily={() => online.act("daily")}
+              invite={invite}
+              duel={() => online.act("join")}
+              login={() => M("Masuk")}
+            />
 
-          <Leaderboard
-            ready={online.ready}
-            anonymous={online.anonymous}
-            onActivity={setDailyActivity}
-            duel={() => online.act("join")}
-            bot={() => online.act("bot")}
-            daily={() => online.act("daily")}
-          />
+            <PopularCategories summary={summary} />
+          </div>
+          <div className="mk-home-column">
+            <PlayerProgress
+              name={name}
+              summary={summary}
+              anonymous={online.anonymous}
+              login={() => M("Masuk")}
+            />
+            <Leaderboard
+              ready={online.ready}
+              anonymous={online.anonymous}
+              onActivity={setDailyActivity}
+              duel={() => online.act("join")}
+              bot={() => online.act("bot")}
+              daily={() => online.act("daily")}
+            />
+            <DailyMissions
+              summary={summary}
+              anonymous={online.anonymous}
+              login={() => M("Masuk")}
+            />
+          </div>
         </main>
       </div>
 

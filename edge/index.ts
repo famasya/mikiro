@@ -1,5 +1,7 @@
+import { runFactory, type FactoryMessage } from "./factory";
+import { homeSummary } from "./home";
 import { admin } from "./admin";
-import { leaderboard } from "./leaderboard";
+import { leaderboard, playedDaily } from "./leaderboard";
 import start from "@tanstack/react-start/server-entry";
 import { Hono } from "hono";
 import { makeAuth, database, identity, initialize } from "./auth";
@@ -7,6 +9,7 @@ import { history, results, user } from "../db/schema";
 import { and, desc, eq, lt, or, sql } from "drizzle-orm";
 import type { Player, Question } from "../packages/core";
 import { uuidv7 } from "../packages/uuid";
+import { dailyDay } from "../packages/growth";
 export { GameRoomDO } from "./room";
 export { MatchmakerDO } from "./lobby";
 const app = new Hono<{
@@ -111,6 +114,14 @@ app.post("/api/:cmd", async (c) => {
         return c.json({ error: "Pertandingan aktif di perangkat lain." }, 409);
       return c.json(admission);
     }
+  }
+  if (cmd === "home") {
+    const lobby = c.executionCtx.exports.MatchmakerDO.getByName("public:id");
+    const [summary, duels] = await Promise.all([
+      homeSummary(db, p.id, c.var.anonymous),
+      lobby.activeDuels(),
+    ]);
+    return c.json({ home: { ...summary, duels } });
   }
   if (cmd === "board") {
     const category =
@@ -257,6 +268,8 @@ app.post("/api/:cmd", async (c) => {
     ].includes(cmd)
   )
     return c.json({ error: "Masuk untuk memainkan mode ini." }, 403);
+  if (cmd === "daily" && (await playedDaily(db, p.id, dailyDay(Date.now()))))
+    return c.json({ error: "Kuis harian hari ini sudah dimainkan." });
   let challenge;
   if (cmd === "challenge") {
     const room = c.executionCtx.exports.GameRoomDO.getByName(id);
@@ -379,9 +392,26 @@ export default {
       ? app.fetch(req, env, ctx)
       : start.fetch(req);
   },
-  async queue(batch: MessageBatch<Result>, env: Env) {
+  async queue(batch: MessageBatch<Result | FactoryMessage>, env: Env) {
+    if (
+      batch.messages.every(
+        (msg) => "kind" in msg.body && msg.body.kind === "factory",
+      )
+    ) {
+      await Promise.all(
+        batch.messages.map(async (msg) => {
+          try {
+            await runFactory(env, msg.body as FactoryMessage);
+            msg.ack();
+          } catch {
+            msg.retry({ delaySeconds: 60 });
+          }
+        }),
+      );
+      return;
+    }
     for (const msg of batch.messages) {
-      const r = msg.body;
+      const r = msg.body as Result;
       const payload = JSON.stringify(r);
       const old = await env.DB.prepare("SELECT payload FROM results WHERE id=?")
         .bind(r.id)

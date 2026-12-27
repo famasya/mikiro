@@ -546,3 +546,316 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.adm .factory-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.adm .factory-intro h2 {
+  font-size: 27px;
+  margin: 0 0 5px;
+}
+.adm .factory-intro p {
+  margin: 0;
+  color: #667085;
+  font-size: 14px;
+}
+.adm .factory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+.adm .factory-form {
+  display: grid;
+  gap: 14px;
+}
+.adm .factory-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.adm .factory-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.adm .factory-fieldset legend {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.adm .factory-language-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.adm .factory-language-picker label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #dce1e9;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.adm .factory-language-picker label.is-selected {
+  background: #f1ebff;
+  border-color: #bba5f1;
+  color: #6942b5;
+}
+.adm .factory-language-picker input {
+  accent-color: #8053cd;
+}
+.adm .factory-batch-list {
+  display: grid;
+  gap: 8px;
+  max-height: 550px;
+  overflow: auto;
+}
+.adm .factory-batch {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e1e5ed;
+  border-radius: 9px;
+  padding: 12px;
+  box-shadow: none;
+}
+.adm .factory-batch.is-selected {
+  background: #f5f0ff;
+  border-color: #bba5f1;
+}
+.adm .factory-batch strong,
+.adm .factory-batch b {
+  display: block;
+}
+.adm .factory-batch small {
+  color: #6c7788;
+  font-size: 11px;
+  display: block;
+}
+.adm .factory-batch > div:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.adm .factory-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.adm .factory-summary > div {
+  background: #f5f6f9;
+  border-radius: 10px;
+  padding: 12px;
+}
+.adm .factory-summary b {
+  display: block;
+  font-size: 22px;
+}
+.adm .factory-summary small {
+  display: block;
+  font-size: 12px;
+  color: #667085;
+}
+.adm .factory-progress {
+  height: 8px;
+  border-radius: 20px;
+  background: #ebeef4;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.adm .factory-progress span {
+  display: block;
+  background: #8964dc;
+  height: 100%;
+  border-radius: 20px;
+}
+.adm .factory-toolbar,
+.adm .factory-actions,
+.adm .factory-languages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.adm .factory-toolbar {
+  margin: 12px 0;
+}
+.adm .factory-toolbar select {
+  width: auto;
+}
+.adm .factory-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.adm .factory-question {
+  border: 1px solid #dce1e9;
+  border-radius: 12px;
+  padding: 15px;
+  display: grid;
+  gap: 11px;
+  align-content: start;
+  min-width: 0;
+}
+.adm .factory-question-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.adm .factory-question-head small,
+.adm .factory-question > small {
+  font-size: 11px;
+  color: #667085;
+  overflow-wrap: anywhere;
+}
+.adm .factory-question h3 {
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.45;
+}
+.adm .factory-options {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.adm .factory-options li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5f7fa;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.adm .factory-options li.is-correct {
+  background: #ecf8ef;
+  border-color: #a9d9b8;
+  color: #237843;
+}
+.adm .factory-options li span {
+  font-weight: 800;
+  min-width: 16px;
+}
+.adm .factory-options li b {
+  margin-left: auto;
+}
+.adm .factory-explanation {
+  font-size: 13px;
+  color: #525c70;
+  line-height: 1.5;
+}
+.adm .factory-validation {
+  background: #f5f7fa;
+  padding: 12px;
+  border-radius: 9px;
+  display: grid;
+  gap: 8px;
+}
+.adm .factory-validation p {
+  margin: 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.adm .factory-validation small {
+  color: #667085;
+  font-size: 11px;
+}
+.adm .factory-checks {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.adm .factory-checks span {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 4px 6px;
+}
+.adm .factory-checks .is-pass {
+  background: #def2e5;
+  color: #237843;
+}
+.adm .factory-checks .is-fail {
+  background: #ffe5e5;
+  color: #a72f39;
+}
+@media (max-width: 800px) {
+  .adm .factory-grid,
+  .adm .factory-review-grid {
+    grid-template-columns: 1fr;
+  }
+  .adm .factory-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Factory text uses the admin typography, including metadata inherited from the game shell. */
+.adm .factory-form small,
+.adm .factory-batch small,
+.adm .factory-summary small,
+.adm .factory-question small,
+.adm .factory-validation small {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  width: auto;
+  letter-spacing: 0;
+  color: #667085;
+  font:
+    600 12px/1.45 "Nunito Variable",
+    sans-serif;
+  display: block;
+}
+.adm .factory-batch strong {
+  font:
+    800 15px/1.35 "Nunito Variable",
+    sans-serif;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.adm .factory-batch > div:first-child {
+  min-width: 0;
+}
+.adm .factory-batch:hover:not(:disabled) {
+  filter: none;
+  background: #f5f0ff;
+}
+.adm .factory-language-picker label {
+  flex: none;
+  white-space: nowrap;
+}
+.adm .factory-language-picker input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+}
+.adm .factory-decision {
+  padding: 12px;
+  border: 1px solid #dce1e9;
+  border-radius: 9px;
+  background: #fafbfc;
+}
+.adm .factory-decision textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.adm .factory-validation a {
+  font-size: 13px;
+  color: #6742df;
+  text-decoration: underline;
+}

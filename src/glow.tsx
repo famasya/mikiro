@@ -3,6 +3,7 @@ import { useHydrated } from "./utils";
 import "./glow.css";
 
 export function Glow({
+  duels,
   play,
   duel,
   daily,
@@ -12,6 +13,7 @@ export function Glow({
   invite,
   login,
 }: {
+  duels?: number;
   daily: () => void;
   dailyActivity?: { streak: number; playedToday: boolean };
   anonymous: boolean;
@@ -34,26 +36,34 @@ export function Glow({
           />
         </div>
 
-        <h1>Siap Adu Otak?</h1>
-        <p className="mk-hero-sub">
-          <span>Kuis trivia kilat ala Duel Otak.</span>
-        </p>
-
-        <button
-          className="mk-cta-orange"
-          disabled={!hydrated}
-          onClick={anonymous ? login : duel}
-        >
-          {anonymous ? (
-            <LockKeyhole size={18} />
-          ) : (
-            <Play size={18} fill="currentColor" />
+        <div className="mk-hero-copy">
+          {duels !== undefined && (
+            <span className="mk-duel-count">⚡ {duels} duel berlangsung</span>
           )}
-          {anonymous ? "Masuk untuk cari lawan" : "Cari lawan sekarang"}
-        </button>
+          <h1>Siap Adu Otak?</h1>
+          <p className="mk-hero-sub">
+            <span>
+              Tantang pemain lain dan buktikan siapa yang paling jago!
+            </span>
+          </p>
+
+          <button
+            className="mk-cta-orange"
+            disabled={!hydrated}
+            onClick={anonymous ? login : duel}
+          >
+            {anonymous ? (
+              <LockKeyhole size={18} />
+            ) : (
+              <Play size={18} fill="currentColor" />
+            )}
+            {anonymous ? "Masuk untuk cari lawan" : "Cari lawan sekarang"}
+          </button>
+        </div>
       </section>
 
       {/* Secondary Game Modes */}
+      <h2 className="mk-home-label">Mau main apa?</h2>
       <div className="mk-mode-grid">
         <button className="mk-mode-card" disabled={!hydrated} onClick={play}>
           <span className="mk-mode-icon">
@@ -67,7 +77,7 @@ export function Glow({
           className={
             "mk-mode-card mk-mode-daily" + (anonymous ? " is-locked" : "")
           }
-          disabled={!hydrated}
+          disabled={!hydrated || (!anonymous && !!dailyActivity?.playedToday)}
           onClick={anonymous ? login : daily}
         >
           <span className="mk-mode-icon">

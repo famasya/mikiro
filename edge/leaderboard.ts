@@ -32,6 +32,18 @@ WHERE r.phase='completed' AND COALESCE(u.isAnonymous,0)=0
 AND ((?='human' AND r.mode IN ('public','private')) OR (?='bot' AND r.mode='fallback'))
 GROUP BY p.player ORDER BY wins DESC, points DESC, id`;
 
+export async function playedDaily(db: D1Database, player: string, day: number) {
+  return !!(await db
+    .prepare(
+      `SELECT 1 FROM results r LEFT JOIN history h ON h.match=r.id
+      WHERE r.mode='daily' AND r.phase IN ('completed','abandoned')
+      AND ${dayOf}=? AND COALESCE(h.player,json_extract(r.payload,'$.players[0].id'))=?
+      LIMIT 1`,
+    )
+    .bind(day, player)
+    .first());
+}
+
 export async function leaderboard(
   db: D1Database,
   player: string,

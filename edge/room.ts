@@ -6,6 +6,7 @@ import {
   answer,
   snapshot,
   type Match,
+  type Question,
   type State,
 } from "../packages/core";
 import { draw } from "../packages/catalog";
@@ -55,26 +56,44 @@ export class GameRoomDO extends DurableObject<Env> {
           for (const row of list.results)
             for (const id of JSON.parse(row.versions)) recent.add(id);
       }
-      const stored =
-        m.challenge || m.mode === "daily"
-          ? []
-          : (
-              await this.env.DB.prepare(
-                "SELECT id,prompt,options,correct,why,icon,difficulty FROM bank WHERE id NOT IN (SELECT id FROM blocked) ORDER BY id LIMIT 400",
-              ).all<{
-                id: string;
-                prompt: string;
-                options: string;
-                correct: number;
-                why: string;
-                icon: string;
-                difficulty: number;
-              }>()
-            ).results.map((r) => ({
-              ...r,
-              key: r.correct,
-              options: JSON.parse(r.options),
-            }));
+      let stored: Question[] = [];
+      if (!m.challenge && m.mode !== "daily") {
+        const eligible =
+          "lang IN ('id','en') AND id NOT IN (SELECT id FROM blocked)";
+        const total =
+          (await this.env.DB.prepare(
+            "SELECT count(*) n FROM bank WHERE " + eligible,
+          ).first<number>("n")) ?? 0;
+        const offset = total > 400 ? m.seed % total : 0;
+        const query =
+          "SELECT id,prompt,options,correct,why,icon,difficulty FROM bank WHERE " +
+          eligible +
+          " ORDER BY id LIMIT ? OFFSET ?";
+        const tail = await this.env.DB.prepare(query)
+          .bind(400, offset)
+          .all<{
+            id: string;
+            prompt: string;
+            options: string;
+            correct: number;
+            why: string;
+            icon: string;
+            difficulty: number;
+          }>();
+        const head =
+          offset && tail.results.length < 400
+            ? (
+                await this.env.DB.prepare(query)
+                  .bind(Math.min(offset, 400 - tail.results.length), 0)
+                  .all<(typeof tail.results)[number]>()
+              ).results
+            : [];
+        stored = [...tail.results, ...head].map((r) => ({
+          ...r,
+          key: r.correct,
+          options: JSON.parse(r.options),
+        }));
+      }
       let questions =
         m.challenge ??
         draw(m.seed, new Set(block.results.map((x) => x.id)), recent, stored);

@@ -13,13 +13,13 @@ Status: pre-beta. Runs locally. Production deployment is not set up, and no clou
 - Matchmaking: a public queue that offers a computer opponent after 8 seconds, and private rooms with invite links.
 - Practice and daily quiz modes.
 - Match history, question reports, and quarantine for reported questions.
-- Admin dashboard at `/admin`: stats, question accuracy, import, translation, and reports.
+- Admin dashboard at `/admin`: Question Factory for multilingual generation, validation, review and publication, plus stats, question accuracy, import, translation, and reports.
 
 ## Tech stack
 
 - Frontend: React 19, TanStack Start and Router, Tailwind CSS, Vite.
 - Backend: Cloudflare Workers with Hono. Durable Objects with SQLite for matchmaking (`MatchmakerDO`) and match state (`GameRoomDO`).
-- Data: D1 (via Drizzle ORM), Queues for result processing, R2 for evidence storage.
+- Data: D1 (via Drizzle ORM), Separate Queues for result processing and Question Factory jobs, R2 for evidence storage.
 - Auth: Better Auth, with guest sessions and optional Google OAuth.
 - Question translation: OpenRouter through the AI SDK.
 
@@ -71,6 +71,6 @@ Cloudflare bindings are defined in `cloudflare.config.ts`. Each environment need
 
 ## Limits before beta
 
-Not yet built or verified: email verification and account recovery, self-service account deletion, source review for questions, AI workflows, competitive ratings, match replays, community events, and notifications. Load tests, failure-recovery tests, data retention review, and testing on real devices are also still pending.
+Not yet built or verified: email verification and account recovery, self-service account deletion, automated source retrieval and independent source audits for questions, competitive ratings, match replays, community events, and notifications. Load tests, failure-recovery tests, data retention review, and testing on real devices are also still pending.
 
 Question content has not had a fact audit, license review, or language equivalence check for publication.

@@ -1861,3 +1861,369 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Home dashboard */
+.mk-home-shell {
+  --page: min(1184px, 94%);
+  --space: 18px;
+}
+.mk-home-shell .mk-header {
+  padding: 22px 0;
+}
+.mk-home-shell .mk-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
+}
+.mk-home-shell .mk-main > .mk-challenge-card,
+.mk-home-shell .mk-main > .mk-quiz-card {
+  grid-column: 1 / -1;
+}
+.mk-home-column {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.mk-home-shell .mk-hero-card {
+  min-height: 300px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  padding: 26px;
+  background: linear-gradient(90deg, #fff, #fff6d5 52%, #ffe29b);
+}
+.mk-home-shell .mk-hero-card::before {
+  background: repeating-conic-gradient(
+    from 10deg at 78% 48%,
+    #fff7dc80 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.mk-home-shell .mk-hero-art {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 46%;
+  transform: translateY(-50%);
+  z-index: -1;
+  margin: 0;
+}
+.mk-home-shell .mk-hero-mascot {
+  width: 100%;
+}
+.mk-hero-copy {
+  width: 59%;
+}
+.mk-home-shell .mk-hero-card h1 {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.08;
+  margin: 10px 0;
+}
+.mk-home-shell .mk-hero-sub {
+  align-items: flex-start;
+  text-align: left;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.mk-home-shell .mk-hero-card .mk-cta-orange {
+  font-size: 16px;
+  line-height: 1.3;
+  padding: 12px 8px;
+  min-height: 46px;
+}
+.mk-duel-count {
+  display: inline-block;
+  background: #fff9e8;
+  color: #895e23;
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 5px 10px;
+}
+.mk-home-label {
+  margin: 0;
+  font:
+    400 21px "Fredoka One",
+    sans-serif;
+  color: #233351;
+}
+.mk-home-shell .mk-mode-grid {
+  gap: 12px;
+}
+.mk-home-shell .mk-mode-card {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  text-align: left;
+  gap: 0 12px;
+  min-height: 93px;
+  padding: 15px;
+  border-radius: 20px;
+  background: var(--mode-bg);
+  box-shadow: 0 4px var(--mode-shadow);
+}
+/* Keep the colored base consistent throughout pointer interactions. */
+.mk-home-shell .mk-mode-card:not(:disabled):hover {
+  filter: none;
+  transform: translateY(-2px);
+  box-shadow: 0 6px var(--mode-shadow);
+}
+.mk-home-shell .mk-mode-card:not(:disabled):active {
+  filter: none;
+  transform: translateY(4px);
+  box-shadow: 0 0 var(--mode-shadow);
+}
+.mk-home-shell .mk-mode-card:nth-child(1) {
+  --mode-bg: #e8f5ff;
+  --mode-shadow: #afd8f3;
+}
+.mk-home-shell .mk-mode-card:nth-child(2) {
+  --mode-bg: #fff3ce;
+  --mode-shadow: #f0d280;
+}
+.mk-home-shell .mk-mode-card:nth-child(3) {
+  --mode-bg: #f0e9ff;
+  --mode-shadow: #d4c3f7;
+}
+.mk-home-shell .mk-mode-card:nth-child(4) {
+  --mode-bg: #e7f8e6;
+  --mode-shadow: #b6dda9;
+}
+.mk-home-shell .mk-mode-card .mk-mode-icon {
+  grid-row: 1 / span 3;
+}
+.mk-home-shell .mk-mode-card b {
+  font-size: 17px;
+  align-self: end;
+}
+.mk-home-shell .mk-mode-card small {
+  font-size: 12px;
+  align-self: start;
+  display: block;
+}
+.mk-home-shell .mk-mode-card .mk-streak-badge {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 4px;
+}
+.mk-home-shell .mk-mode-card.is-locked .mk-mode-lock {
+  width: 12px;
+  height: 12px;
+  top: 9px;
+  right: 9px;
+}
+.mk-dashboard-card {
+  background: white;
+  border: 0;
+  border-radius: 25px;
+  padding: 22px;
+  box-shadow: var(--mk-card-shadow);
+  display: grid;
+  gap: 12px;
+}
+.mk-dashboard-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mk-dashboard-heading img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+  flex: none;
+}
+.mk-dashboard-heading h2 {
+  font:
+    400 21px "Fredoka One",
+    sans-serif;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mk-dashboard-card small {
+  font:
+    800 12px "Nunito Variable",
+    sans-serif;
+  color: #68748b;
+}
+.mk-dashboard-card p {
+  font-size: 14px;
+  color: #68748b;
+  margin: 0;
+}
+.mk-level {
+  margin-left: auto;
+  background: #f2eaff;
+  color: #7953ba;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font:
+    400 15px "Fredoka One",
+    sans-serif;
+  white-space: nowrap;
+}
+.mk-xp {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #68748b;
+  font-size: 12px;
+  font-weight: 800;
+}
+.mk-home-progress-bar {
+  height: 10px;
+  background: #edf0f5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.mk-home-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #a17bf0, #7651d4);
+  transition: width 0.25s;
+}
+.mk-home-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  padding-top: 4px;
+}
+.mk-home-stats > div + div {
+  border-left: 1px solid #e9ebf1;
+}
+.mk-home-stats b {
+  display: block;
+  font:
+    400 22px "Fredoka One",
+    sans-serif;
+}
+.mk-home-stats small {
+  display: block;
+}
+.mk-reset {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.mk-quest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.mk-quest + .mk-quest {
+  border-top: 1px solid #edf0f4;
+}
+.mk-quest-icon {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  border-radius: 14px;
+  background: #fff0d7;
+  font-size: 22px;
+  flex: none;
+}
+.mk-quest:nth-of-type(3) .mk-quest-icon {
+  background: #eae2ff;
+}
+.mk-quest:nth-of-type(4) .mk-quest-icon {
+  background: #e7f8e6;
+  color: #378b50;
+}
+.mk-quest-content {
+  flex: 1;
+  min-width: 0;
+}
+.mk-quest-content h3 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+}
+.mk-quest-content .mk-home-progress-bar {
+  height: 7px;
+  margin-top: 6px;
+}
+.mk-quest-content .mk-home-progress-bar > span {
+  background: #f3ab41;
+}
+.mk-reward {
+  color: #996212;
+  font-weight: 800;
+  background: #fff3d8;
+  border-radius: 10px;
+  padding: 6px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.mk-reward.is-complete {
+  color: #348849;
+  background: #e6f7e9;
+}
+.mk-popular-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mk-popular-categories span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 12px;
+  background: #f3f5fa;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.mk-popular-categories img {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+@media (max-width: 860px) {
+  .mk-home-shell {
+    --page: min(640px, 92%);
+  }
+  .mk-home-shell .mk-main {
+    grid-template-columns: 1fr;
+  }
+  .mk-home-shell .mk-hero-card {
+    min-height: 265px;
+  }
+  .mk-home-shell .mk-hero-card h1 {
+    font-size: 37px;
+  }
+}
+@media (max-width: 400px) {
+  .mk-home-shell .mk-hero-card {
+    padding: 19px;
+  }
+  .mk-home-shell .mk-hero-card h1 {
+    font-size: 29px;
+  }
+  .mk-home-shell .mk-hero-card .mk-cta-orange {
+    font-size: 13px;
+  }
+  .mk-home-shell .mk-mode-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+    padding: 12px 9px;
+    gap: 0 6px;
+  }
+  .mk-home-shell .mk-mode-card .mk-mode-icon {
+    width: 38px;
+  }
+  .mk-home-shell .mk-mode-card b {
+    font-size: 15px;
+  }
+  .mk-home-shell .mk-mode-card small {
+    font-size: 11px;
+  }
+  .mk-dashboard-card {
+    padding: 17px;
+  }
+  .mk-reset {
+    font-size: 10px !important;
+  }
+}

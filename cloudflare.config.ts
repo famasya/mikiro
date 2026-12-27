@@ -16,6 +16,7 @@ export default defineConfig(() => ({
       OPENROUTER_API_KEY: bindings.secret(),
       DB: bindings.d1({ name: "mikiro" }),
       RESULTS_QUEUE: bindings.queue({ name: "results" }),
+      FACTORY_QUEUE: bindings.queue({ name: "question-factory" }),
       EVIDENCE_BUCKET: bindings.r2({ name: "mikiro-evidence" }),
     },
     exports: {
@@ -23,6 +24,13 @@ export default defineConfig(() => ({
       GameRoomDO: exports.durableObject({ storage: "sqlite" }),
     },
     triggers: [
+      triggers.queue({
+        name: "question-factory",
+        maxBatchSize: 2,
+        maxConcurrency: 2,
+        maxBatchTimeout: 1,
+        deadLetterQueue: "question-factory-dlq",
+      }),
       triggers.queue({
         name: "results",
         maxBatchTimeout: 1,

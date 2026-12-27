@@ -100,3 +100,54 @@ test("human, bot and first-attempt daily rankings are isolated", () => {
   assert.deepEqual(db.prepare(dailyBoardSql).all(day + 1), []);
   db.close();
 });
+
+test("home progress derives correct answers per seat and grants daily bonuses once", async () => {
+  const { playerDaysSql, playerProgress } = await import("../edge/home.ts");
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync("db/drizzle/0000_initial.sql", "utf8"));
+  const day = 100;
+  const start = day * 86400000 - 25200000;
+  const insert = db.prepare("INSERT INTO results VALUES(?,?,?,?,?,?)");
+  const history = db.prepare("INSERT INTO history VALUES(?,?,?,?)");
+  for (let i = 0; i < 3; i++) {
+    insert.run(
+      "duel" + i,
+      "completed",
+      "public",
+      start,
+      start + 100,
+      JSON.stringify({
+        players: [{ id: "other" }, { id: "me" }],
+        answers: [
+          { seat: 0, points: 120 },
+          ...Array.from({ length: 4 }, () => ({ seat: 1, points: 120 })),
+        ],
+      }),
+    );
+    history.run("me", "duel" + i, 480, 120);
+  }
+  insert.run(
+    "daily",
+    "completed",
+    "daily",
+    start,
+    start + 200,
+    JSON.stringify({
+      day,
+      players: [{ id: "me" }],
+      answers: [{ seat: 0, points: 120 }],
+    }),
+  );
+  history.run("me", "daily", 120, 0);
+  const progress = playerProgress(db.prepare(playerDaysSql).all("me"), day);
+  assert.deepEqual(progress.missions, { wins: 3, correct: 13, daily: true });
+  assert.equal(progress.wins, 3);
+  assert.equal(progress.winRate, 100);
+  assert.equal(progress.streak, 1);
+  assert.equal(progress.xp, 315);
+  assert.deepEqual(
+    playerProgress(db.prepare(playerDaysSql).all("missing"), day).missions,
+    { wins: 0, correct: 0, daily: false },
+  );
+  db.close();
+});

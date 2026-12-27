@@ -1,3 +1,4 @@
+import { factory } from "./factory";
 import { trivia } from "../packages/trivia";
 import { Hono } from "hono";
 import { synthetic } from "../packages/catalog";
@@ -26,6 +27,7 @@ admin.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   await next();
 });
+admin.route("/factory", factory);
 const local = (id: string) =>
   id.startsWith("t1-")
     ? trivia(Number(id[3]), Number(id.slice(5)), 0)
@@ -97,7 +99,7 @@ async function translateBatch(env: Secrets, amount: number, ids?: string[]) {
   const scope = ids ? " AND id IN (" + ids.map(() => "?").join(",") + ")" : "";
   const rows = (
     await env.DB.prepare(
-      "SELECT id,prompt,options,why FROM bank WHERE lang='en'" +
+      "SELECT id,prompt,options,why FROM bank WHERE lang='en' AND id LIKE 'o1-%'" +
         scope +
         " ORDER BY id LIMIT ?",
     )
@@ -125,7 +127,7 @@ async function translateBatch(env: Secrets, amount: number, ids?: string[]) {
   const translated = results.reduce((n, r) => n + (r.meta?.changes ?? 0), 0);
   const remaining =
     (await env.DB.prepare(
-      "SELECT count(*) n FROM bank WHERE lang='en'",
+      "SELECT count(*) n FROM bank WHERE lang='en' AND id LIKE 'o1-%'",
     ).first<number>("n")) ?? 0;
   if (rows.length)
     await env.DB.prepare("INSERT INTO events VALUES(?,'admin','translate',?,?)")
@@ -180,7 +182,9 @@ admin.post("/review", async (c) => {
     reason: string;
   }>();
   if (
-    !/^(s1-\d{1,4}|t1-[0-6]-\d{1,4}|o1-[0-9a-f]{16})$/.test(id) ||
+    !/^(s1-\d{1,4}|t1-[0-6]-\d{1,4}|o1-[0-9a-f]{16}|f1-[a-f0-9-]{36})$/.test(
+      id,
+    ) ||
     typeof block !== "boolean" ||
     !reason?.trim()
   )
@@ -472,7 +476,7 @@ admin.post("/bank", async (c) => {
       ...(await settingsOf(c.env.DB)),
       pending:
         (await c.env.DB.prepare(
-          "SELECT count(*) n FROM bank WHERE lang='en'",
+          "SELECT count(*) n FROM bank WHERE lang='en' AND id LIKE 'o1-%'",
         ).first<number>("n")) ?? 0,
     },
   });
@@ -490,20 +494,28 @@ admin.post("/questions", async (c) => {
     .catch(() => ({}) as never);
   const where: string[] = [],
     binds: (string | number)[] = [];
+  const lang = body.lang && /^[a-z]{2}$/.test(body.lang) ? body.lang : "";
+  const source = lang
+    ? "FROM bank b LEFT JOIN question_translations t ON t.question=b.id AND t.lang=?"
+    : "FROM bank b";
+  const prompt = lang ? "COALESCE(t.prompt,b.prompt)" : "b.prompt";
+  const options = lang ? "COALESCE(t.options,b.options)" : "b.options";
+  const displayedLanguage = lang ? "COALESCE(t.lang,b.lang)" : "b.lang";
+  if (lang) binds.push(lang);
   const text = String(body.q ?? "")
     .trim()
     .slice(0, 100);
   if (text) {
-    where.push("b.prompt LIKE ? ESCAPE '\\'");
+    where.push(prompt + " LIKE ? ESCAPE '\\'");
     binds.push("%" + text.replace(/[\\%_]/g, (m) => "\\" + m) + "%");
   }
   if (body.category) {
     where.push("b.category=?");
     binds.push(String(body.category));
   }
-  if (body.lang === "en" || body.lang === "id") {
-    where.push("b.lang=?");
-    binds.push(body.lang);
+  if (lang) {
+    where.push("(b.lang=? OR t.lang IS NOT NULL)");
+    binds.push(lang);
   }
   if (["-1", "0", "1"].includes(String(body.difficulty))) {
     where.push("b.difficulty=?");
@@ -518,11 +530,11 @@ admin.post("/questions", async (c) => {
     page = Math.max(1, Math.floor(body.page ?? 1));
   const [rows, total] = await Promise.all([
     c.env.DB.prepare(
-      `SELECT b.id,b.prompt,b.options,b.correct,b.category,b.difficulty,b.lang,b.at,EXISTS(SELECT 1 FROM blocked x WHERE x.id=b.id) blocked FROM bank b${clause} ORDER BY b.at DESC,b.id LIMIT ? OFFSET ?`,
+      `SELECT b.id,${prompt} prompt,${options} options,b.correct,b.category,b.difficulty,${displayedLanguage} lang,b.at,EXISTS(SELECT 1 FROM blocked x WHERE x.id=b.id) blocked ${source}${clause} ORDER BY b.at DESC,b.id LIMIT ? OFFSET ?`,
     )
       .bind(...binds, pageSize, (page - 1) * pageSize)
       .all<{ options: string } & Record<string, unknown>>(),
-    c.env.DB.prepare(`SELECT count(*) n FROM bank b${clause}`)
+    c.env.DB.prepare(`SELECT count(*) n ${source}${clause}`)
       .bind(...binds)
       .first<number>("n"),
   ]);

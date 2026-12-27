@@ -7,6 +7,8 @@ import * as schema from "../db/schema";
 import initial from "../db/drizzle/0000_initial.sql?raw";
 import bank from "../db/drizzle/0001_lowly_payback.sql?raw";
 import translate from "../db/drizzle/0002_translate.sql?raw";
+import factory from "../db/drizzle/0003_silent_magma.sql?raw";
+import factoryReview from "../db/drizzle/0004_groovy_otto_octavius.sql?raw";
 import { uuidv7 } from "../packages/uuid";
 const { players } = schema;
 export const database = (db: D1Database) => drizzle(db, { schema });
@@ -14,7 +16,7 @@ let initialized = false;
 export async function initialize(db: D1Database) {
   if (initialized) return;
   if (import.meta.env.DEV) {
-    const statements = [initial, bank, translate]
+    const statements = [initial, bank, translate, factory, factoryReview]
       .flatMap((m) => m.split("--> statement-breakpoint"))
       .map((s) =>
         s

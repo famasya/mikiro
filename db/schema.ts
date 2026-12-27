@@ -133,3 +133,43 @@ export const events = sqliteTable("events", {
   at: integer(),
   ref: text(),
 });
+
+export const factoryBatches = sqliteTable("factory_batches", {
+  id: id(),
+  topic: text().notNull(),
+  difficulty: integer().notNull(),
+  languages: text().notNull(),
+  model: text().notNull(),
+  validator: text().notNull(),
+  created: integer().notNull(),
+});
+export const factoryQuestions = sqliteTable(
+  "factory_questions",
+  {
+    id: id(),
+    batch: text()
+      .notNull()
+      .references(() => factoryBatches.id, { onDelete: "cascade" }),
+    status: text().notNull(),
+    content: text(),
+    validation: text(),
+    review: text(),
+    error: text(),
+    revision: integer().notNull().default(0),
+    updated: integer().notNull(),
+  },
+  (t) => [index("factory_batch").on(t.batch)],
+);
+export const questionTranslations = sqliteTable(
+  "question_translations",
+  {
+    question: text()
+      .notNull()
+      .references(() => bank.id, { onDelete: "cascade" }),
+    lang: text().notNull(),
+    prompt: text().notNull(),
+    options: text().notNull(),
+    why: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.question, t.lang] })],
+);

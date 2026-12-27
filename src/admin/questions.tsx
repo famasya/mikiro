@@ -1,3 +1,4 @@
+import { languages } from "../../packages/factory";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   Alert,
@@ -99,7 +100,9 @@ export function QuestionsPage() {
       return next;
     });
   }
-  const selectable = (list?.rows ?? []).filter((q) => q.lang === "en");
+  const selectable = (list?.rows ?? []).filter(
+    (q) => q.lang === "en" && q.id.startsWith("o1-"),
+  );
   const allChecked =
     selectable.length > 0 && selectable.every((q) => selected.has(q.id));
   function toggleAll() {
@@ -262,8 +265,11 @@ export function QuestionsPage() {
               className="adm-input"
             >
               <option value="">Semua</option>
-              <option value="id">Indonesia</option>
-              <option value="en">Inggris</option>
+              {Object.entries(languages).map(([code, label]) => (
+                <option key={code} value={code}>
+                  {label}
+                </option>
+              ))}
             </select>
           </label>
           <label className="adm-field">
@@ -361,7 +367,7 @@ export function QuestionsPage() {
               </thead>
               <tbody>
                 {list.rows.map((q: Question) => {
-                  const isEn = q.lang === "en";
+                  const isEn = q.lang === "en" && q.id.startsWith("o1-");
                   return (
                     <tr key={q.id}>
                       <td>
@@ -401,7 +407,9 @@ export function QuestionsPage() {
                       <td>{q.category}</td>
                       <td>{TIER[String(q.difficulty)] ?? "–"}</td>
                       <td>
-                        <span className="adm-badge">{isEn ? "EN" : "ID"}</span>
+                        <span className="adm-badge">
+                          {q.lang.toUpperCase()}
+                        </span>
                       </td>
                       <td>
                         <span

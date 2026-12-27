@@ -225,6 +225,14 @@ export class MatchmakerDO extends DurableObject<Env> {
       return { ticket: kv.get<Ticket>(p.id) };
     });
   }
+  activeDuels() {
+    const duels = new Set<string>();
+    for (const [, ticket] of this.store.kv.list<Ticket>()) {
+      if (ticket.status === "playing" && !ticket.initializing && ticket.match && ["public", "private", "fallback"].includes(ticket.match.mode))
+        duels.add(ticket.id);
+    }
+    return duels.size;
+  }
   finish(m: Match) {
     this.store.transactionSync(() => {
       for (const p of m.players) this.release(p.id, m.id);

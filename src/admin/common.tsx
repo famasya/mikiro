@@ -57,7 +57,7 @@ export type Question = {
   correct: number;
   category: string;
   difficulty: number;
-  lang: "en" | "id";
+  lang: string;
   at: number | null;
   blocked: number;
 };

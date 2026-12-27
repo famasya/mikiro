@@ -7,8 +7,9 @@ import { Account } from "../account";
 import { send } from "./common";
 
 const TABS = [
+  { to: "/admin/factory", label: "Question Factory" },
+  { to: "/admin/questions", label: "Bank soal" },
   { to: "/admin/stats", label: "Statistik" },
-  { to: "/admin/questions", label: "Soal" },
   { to: "/admin/import", label: "Impor" },
   { to: "/admin/reports", label: "Laporan" },
 ] as const;

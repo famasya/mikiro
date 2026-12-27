@@ -1,0 +1,1 @@
+ALTER TABLE `factory_questions` ADD `review` text;

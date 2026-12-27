@@ -2,7 +2,7 @@
 Version: 0.3 • Status: Proposed • Related: F05, F08
 
 ## Current delivery decision
-Use the existing OpenTDB import as the initial question supply, together with the admin translation, validation and quarantine flows. Verify source rights and review Indonesian translations before publication. The automated source/generate/judge Workflow below is deferred until the imported bank demonstrates a content coverage or renewal gap. The reviewed inventory and fairness requirements still apply.
+Question Factory is the primary admin authoring workflow. Existing OpenTDB imports and translation tools remain available. The implemented workflow creates multilingual drafts in D1, runs generation and validation in a dedicated queue, and requires moderator approval with checked source evidence before publication. A single semantic item retains all localized variants. Automated source retrieval and licensing verification, native-speaker reviews, timed playtests, calibration, market eligibility, and per-seat locale negotiation remain future work; the current generator provides source suggestions for manual verification. The reviewed inventory and fairness requirements remain applicable.
 
 ## Outcome
 A renewable bank of source-grounded, original Indonesian trivia that is fun, accurate and fair. Launch alpha with 2,000 reviewed active questions; target 10,000 after validation. Start with 100 hand-reviewed examples to establish style and rubrics.

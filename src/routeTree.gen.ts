@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminFactoryRouteImport } from './routes/admin/factory'
 import { Route as AdminImportRouteImport } from './routes/admin/import'
 import { Route as AdminQuestionsRouteImport } from './routes/admin/questions'
 import { Route as AdminReportsRouteImport } from './routes/admin/reports'
@@ -38,6 +39,11 @@ const HistoryRoute = HistoryRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFactoryRoute = AdminFactoryRouteImport.update({
+  id: '/factory',
+  path: '/factory',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminImportRoute = AdminImportRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/history': typeof HistoryRoute
+  '/admin/factory': typeof AdminFactoryRoute
   '/admin/import': typeof AdminImportRoute
   '/admin/questions': typeof AdminQuestionsRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
+  '/admin/factory': typeof AdminFactoryRoute
   '/admin/import': typeof AdminImportRoute
   '/admin/questions': typeof AdminQuestionsRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/history': typeof HistoryRoute
+  '/admin/factory': typeof AdminFactoryRoute
   '/admin/import': typeof AdminImportRoute
   '/admin/questions': typeof AdminQuestionsRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/history'
+    | '/admin/factory'
     | '/admin/import'
     | '/admin/questions'
     | '/admin/reports'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/history'
+    | '/admin/factory'
     | '/admin/import'
     | '/admin/questions'
     | '/admin/reports'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/history'
+    | '/admin/factory'
     | '/admin/import'
     | '/admin/questions'
     | '/admin/reports'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/factory': {
+      id: '/admin/factory'
+      path: '/factory'
+      fullPath: '/admin/factory'
+      preLoaderRoute: typeof AdminFactoryRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/import': {
@@ -228,6 +247,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminFactoryRoute: typeof AdminFactoryRoute
   AdminImportRoute: typeof AdminImportRoute
   AdminQuestionsRoute: typeof AdminQuestionsRoute
   AdminReportsRoute: typeof AdminReportsRoute
@@ -236,6 +256,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminFactoryRoute: AdminFactoryRoute,
   AdminImportRoute: AdminImportRoute,
   AdminQuestionsRoute: AdminQuestionsRoute,
   AdminReportsRoute: AdminReportsRoute,
