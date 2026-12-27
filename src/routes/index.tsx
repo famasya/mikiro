@@ -183,13 +183,13 @@ function Game() {
             daily={() => online.act("daily")}
             invite={invite}
             duel={() => online.act("join")}
+            login={() => M("Masuk")}
           />
 
           <Leaderboard
             ready={online.ready}
             anonymous={online.anonymous}
             onActivity={setDailyActivity}
-            login={() => M("Masuk")}
             duel={() => online.act("join")}
             bot={() => online.act("bot")}
             daily={() => online.act("daily")}

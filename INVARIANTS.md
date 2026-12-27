@@ -10,12 +10,12 @@
 
 - `MatchmakerDO` owns at most one ticket per player key. A player can be in at most one waiting, hosted, offered or playing state.
 - Non-terminal offers are reciprocal: both tickets have the same reservation id and point at each other. A cancelled private offer removes both sides; a cancelled public offer returns the other side to waiting.
-- `playing` tickets never expire silently. They are released only by `GameRoomDO.finish`, or by reconciliation after the room reports terminal state or proves missing/stale.
+- `playing` tickets never expire silently. Pending initialization is retried by the lobby alarm with the same match ID and immutable payload. Tickets are released after the room reports terminal state or through reconciliation of a legacy ticket without a match payload.
 - Cancelling after `playing` is never treated as silent requeue; ending a live match requires the room's explicit `leave` transition.
 
 ## Room state machine
 
-- Each seat has at most one active gameplay WebSocket. Explicit takeover revokes the previous connection before admitting the replacement. Revoked connections cannot submit commands or receive snapshots. Reconnects preserve the server clock and accepted answers.
+- Each seat has at most one active gameplay WebSocket. A reconnect from the same in-memory connection ID may replace its half-open socket. Another connection ID requires explicit takeover. The previous connection is revoked before admitting the replacement. Revoked connections cannot submit commands or receive snapshots. Reconnects preserve the server clock and accepted answers. Heartbeats use the Durable Object automatic response.
 
 - `end === 0` iff `phase` is `open` or `reveal`; `end > 0` iff `phase` is `completed`, `void`, or `abandoned`.
 - `index` stays in `0..9`; question `i` opens at `start + i * 10000`, accepts answers for 8 seconds, then reveals until the next question.
@@ -29,7 +29,7 @@
 - API calls from a page are serialized, so a stale response cannot overwrite a newer ticket/match state.
 - The server is authoritative for ticket and room state. The match route is entered when the server returns a playing match and exited when the user leaves or the room rejects admission. Returning to the home route does not automatically reopen the dismissed match.
 - Every room mutation is persisted before acknowledgement/broadcast, and the room alarm is scheduled for the earliest due event.
-- Terminal summaries are immutable per match id. Queue delivery may duplicate, but D1 receipt comparison makes persistence idempotent.
+- Terminal summaries are immutable per match ID. Queue delivery may duplicate; D1 receipt comparison guards history writes and acknowledgement. A reopened result page polls until its receipt is confirmed.
 - Newly generated internal IDs use UUIDv7. Existing UUIDv4 and other persisted ID formats remain valid.
 
 ## Growth rankings

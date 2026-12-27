@@ -24,19 +24,15 @@ import { registerPage } from "./session.mjs";
         .click(),
     );
     await both((p) => p.getByText("Siap", { exact: true }).click());
-    let previous = "";
     for (let i = 1; i <= 10; i++) {
-      if (previous)
-        await both((p) =>
-          p.waitForFunction(
-            (old) =>
-              document.querySelector(".mk-quiz-card h3")?.textContent !== old,
-            previous,
-          ),
-        );
-      const qs = await both((p) => p.locator(".mk-quiz-card h3").innerText());
-      if (qs[0] !== qs[1]) throw Error("Unequal");
-      previous = qs[0];
+      const question = `.mk-quiz-card[data-round="${i}"] h3`;
+      await both((p) => p.locator(question).waitFor());
+      const qs = await both((p) => p.locator(question).innerText());
+      assert.equal(qs[0], qs[1], `Round ${i} question mismatch`);
+      assert.equal(
+        new URL(pages[0].url()).pathname,
+        new URL(pages[1].url()).pathname,
+      );
       await both((p, j) => p.locator(".mk-choices button").nth(j).click());
       await both((p) => p.locator(".mk-feedback").waitFor());
       console.log(i, qs[0]);
@@ -49,6 +45,18 @@ import { registerPage } from "./session.mjs";
     await both((p) =>
       p.getByText("Hasil tersimpan").waitFor({ timeout: 22000 }),
     );
+    // A result reopened before its receipt arrives must keep polling D1.
+    let reads = 0;
+    await pages[0].route("**/api/result", async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (data.frame && reads++ === 0) data.frame.saved = false;
+      await route.fulfill({ response, json: data });
+    });
+    await pages[0].reload();
+    await pages[0].getByText("Hasil tersimpan").waitFor();
+    assert.ok(reads >= 2, "Pending result was not refreshed");
+    await pages[0].unroute("**/api/result");
     const scores = await both((p) =>
       p.locator(".mk-stat-col b").allInnerTexts(),
     );

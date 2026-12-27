@@ -30,7 +30,7 @@ Soal berasal dari `packages/catalog.ts` dan `packages/trivia.ts` ditambah bank O
 
 - Skema Drizzle ada di `db/schema.ts`. Jalankan `pnpm db:generate` setelah perubahan skema. Periksa SQL di `db/drizzle` dan jalankan `pnpm exec drizzle-kit check`. Runtime dev menyiapkan tabel migrasi awal secara idempoten di D1 lokal. Terapkan migrasi lanjutan sesuai urutan dan siapkan database sebelum menjalankan build produksi.
 - Jalankan `pnpm build` untuk menghasilkan bundel Worker dan tipe Cloudflare, lalu `pnpm check` dan `pnpm test`.
-- Saat server lokal aktif, jalankan `pnpm test:e2e` dengan Chrome terpasang. Pengujian membuat akun email sintetis, ruang, hasil, dan laporan di D1 lokal. Hindari mengubah kode saat duel sedang diuji. Jalankan `node tests/access.mjs` untuk menguji batas akses lokal.
+- Saat server lokal aktif, jalankan `pnpm test:e2e` dengan Chrome terpasang. Pengujian membuat akun email sintetis, ruang, hasil, dan laporan di D1 lokal. Hindari mengubah kode saat duel sedang diuji. Jalankan `node tests/access.mjs` untuk menguji batas akses lokal. Untuk pengujian realtime, jalankan `MATCHES=2 pnpm test:realtime` sebagai smoke test, atau `pnpm test:realtime` untuk 100 duel human vs human dan 200 pemain sintetis. Jalankan pada database lokal khusus pengujian karena skrip membuat akun dan riwayat pertandingan. Skrip memeriksa race pembatalan/ready, jawaban duplikat, reconnect, konsistensi skor, dan riwayat D1. Metrik round-trip mencakup jaringan lokal dan pemrosesan server.
 - Binding Cloudflare ada di `cloudflare.config.ts`. Proyek menggunakan CLI cf. Pisahkan database, antrean, DLQ, penyimpanan dan rahasia tiap lingkungan. Tidak ada langkah deploy otomatis.
 
 ## Batas sebelum beta

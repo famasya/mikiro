@@ -7,6 +7,7 @@
     "build": "vite build",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/auth.mjs && node tests/invite.mjs && node tests/pair.mjs && node tests/access.mjs && node tests/takeover.mjs",
+    "test:realtime": "node tests/realtime.mjs",
     "db:generate": "drizzle-kit generate",
     "check": "tsc --noEmit"
   },

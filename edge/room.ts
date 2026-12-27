@@ -129,12 +129,16 @@ export class GameRoomDO extends DurableObject<Env> {
     const meta = ws.deserializeAttachment();
     if (meta?.revoked || ws.readyState !== WebSocket.OPEN) return;
     const seat = meta.seat;
-    ws.send(
-      JSON.stringify({
-        ...snapshot(s, seat, Date.now()),
-        saved: !!this.storage.kv.get("saved"),
-      }),
-    );
+    try {
+      ws.send(
+        JSON.stringify({
+          ...snapshot(s, seat, Date.now()),
+          saved: !!this.storage.kv.get("saved"),
+        }),
+      );
+    } catch {
+      ws.close();
+    }
   }
   broadcast(s: State) {
     for (const ws of this.ctx.getWebSockets()) this.send(ws, s);
@@ -152,17 +156,24 @@ export class GameRoomDO extends DurableObject<Env> {
       },
     };
   }
-  admit(player: string, takeover = false) {
+  conflicts(seat: number, connection?: string) {
+    return this.activeSockets(seat).some(
+      (ws) =>
+        !connection || ws.deserializeAttachment()?.connection !== connection,
+    );
+  }
+  admit(player: string, takeover = false, connection?: string) {
     const s = this.state;
     const seat = s?.players.findIndex((p) => p.id === player) ?? -1;
     if (seat < 0) return null;
-    if (this.activeSockets(seat).length && !takeover)
+    if (this.conflicts(seat, connection) && !takeover)
       return { conflict: true as const };
     const ticket = uuidv7();
     this.storage.kv.put("admit:" + player, {
       ticket,
       expires: Date.now() + 20000,
       takeover,
+      connection,
     });
     return { permit: ticket };
   }
@@ -176,6 +187,7 @@ export class GameRoomDO extends DurableObject<Env> {
       ticket: string;
       expires: number;
       takeover?: boolean;
+      connection?: string;
     }>(key);
     if (
       !token ||
@@ -185,20 +197,38 @@ export class GameRoomDO extends DurableObject<Env> {
       return new Response(null, { status: 403 });
     this.storage.kv.delete(key);
     const active = this.activeSockets(seat);
-    if (active.length && !token.takeover)
+    if (this.conflicts(seat, token.connection) && !token.takeover)
       return new Response(null, { status: 409 });
     for (const old of active) {
       old.serializeAttachment({
         ...old.deserializeAttachment(),
         revoked: true,
       });
-      old.send(JSON.stringify({ type: "takeover" }));
-      old.close(4001, "Match moved to another device");
+      if (
+        token.connection &&
+        old.deserializeAttachment()?.connection === token.connection
+      ) {
+        old.close(4000, "Connection resumed");
+      } else {
+        try {
+          old.send(JSON.stringify({ type: "takeover" }));
+        } catch {}
+        old.close(4001, "Match moved to another device");
+      }
     }
     const [client, ws] = Object.values(new WebSocketPair());
+    this.progress();
+    this.ctx.setWebSocketAutoResponse(
+      new WebSocketRequestResponsePair("ping", "pong"),
+    );
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ seat, window: Date.now(), frames: 0 });
-    this.send(ws, s);
+    ws.serializeAttachment({
+      seat,
+      connection: token.connection,
+      window: Date.now(),
+      frames: 0,
+    });
+    this.send(ws, this.state!);
     return new Response(null, {
       status: 101,
       webSocket: client,
@@ -235,13 +265,8 @@ export class GameRoomDO extends DurableObject<Env> {
     advance(s, now, c.type === "leave" ? seat : -1);
     if (c.type === "answer" && typeof c.msg === "string" && c.msg.length <= 64)
       answer(s, seat, c.index, c.pick, c.msg, now);
-    if (seq !== s.seq) {
-      this.save(s);
-      if (s.end)
-        await this.ctx.exports.MatchmakerDO.getByName("public:id")
-          .finish(s)
-          .catch(() => {});
-    }
+    // The durable terminal alarm releases the lobby and delivers the result.
+    if (seq !== s.seq) this.save(s);
     if (s.end || s.phase === "reveal" || s.index !== c.index) this.broadcast(s);
     else this.send(ws, s);
   }

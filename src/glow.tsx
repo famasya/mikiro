@@ -10,6 +10,7 @@ export function Glow({
   anonymous,
   bot,
   invite,
+  login,
 }: {
   daily: () => void;
   dailyActivity?: { streak: number; playedToday: boolean };
@@ -18,6 +19,7 @@ export function Glow({
   play: () => void;
   duel: () => void;
   invite: () => void;
+  login: () => void;
 }) {
   const hydrated = useHydrated();
   return (
@@ -39,8 +41,8 @@ export function Glow({
 
         <button
           className="mk-cta-orange"
-          disabled={!hydrated || anonymous}
-          onClick={duel}
+          disabled={!hydrated}
+          onClick={anonymous ? login : duel}
         >
           {anonymous ? (
             <LockKeyhole size={18} />
@@ -65,8 +67,8 @@ export function Glow({
           className={
             "mk-mode-card mk-mode-daily" + (anonymous ? " is-locked" : "")
           }
-          disabled={!hydrated || anonymous}
-          onClick={daily}
+          disabled={!hydrated}
+          onClick={anonymous ? login : daily}
         >
           <span className="mk-mode-icon">
             <img src="/art/lightning.png" alt="" />
@@ -90,8 +92,8 @@ export function Glow({
 
         <button
           className={"mk-mode-card" + (anonymous ? " is-locked" : "")}
-          disabled={!hydrated || anonymous}
-          onClick={bot}
+          disabled={!hydrated}
+          onClick={anonymous ? login : bot}
         >
           <span className="mk-mode-icon">
             <img src="/art/game_die.png" alt="" />
@@ -103,8 +105,8 @@ export function Glow({
 
         <button
           className={"mk-mode-card" + (anonymous ? " is-locked" : "")}
-          disabled={!hydrated || anonymous}
-          onClick={invite}
+          disabled={!hydrated}
+          onClick={anonymous ? login : invite}
         >
           <span className="mk-mode-icon">
             <img src="/art/phone.png" alt="" />

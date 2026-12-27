@@ -3,7 +3,7 @@
 **Version:** 0.2 | **Status:** Proposed | **Owner:** Abid Famasya Abdillah | **Date:** 26 December 2026
 
 ## 1. Summary
-Build an original, mobile-first Indonesian trivia game where two players compete in short, synchronous matches. Players can start even in an empty lobby using clearly identified computer opponents, while shareable quizzes, friend invitations and community competitions seed genuine multiplayer demand. A source-grounded Question Factory continuously produces quality content.
+Build an original, mobile-first Indonesian trivia game where two players compete in short, synchronous matches. Players can start even in an empty lobby using clearly identified computer opponents, while shareable quizzes, friend invitations and community competitions seed genuine multiplayer demand. An imported and reviewed OpenTDB bank provides initial content. Automated question generation may follow when content needs justify it.
 
 ## 2. Contacts
 | Role | Owner | Responsibility |

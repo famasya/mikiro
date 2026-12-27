@@ -12,6 +12,7 @@ export type Ticket = {
   ready?: boolean;
   private?: boolean;
   match?: Match;
+  initializing?: boolean;
   rematch?: string;
 };
 export class MatchmakerDO extends DurableObject<Env> {
@@ -21,7 +22,7 @@ export class MatchmakerDO extends DurableObject<Env> {
   schedule() {
     const next = Math.min(
       ...Array.from(new Map(this.store.kv.list<Ticket>()).values())
-        .filter((t) => t.status !== "playing")
+        .filter((t) => t.status !== "playing" || t.initializing)
         .map((t) => t.until),
     );
     if (isFinite(next)) void this.store.setAlarm(next);
@@ -42,8 +43,49 @@ export class MatchmakerDO extends DurableObject<Env> {
       else kv.delete(t.p.id);
     }
   }
-  alarm() {
-    this.expire(Date.now());
+  async alarm() {
+    const now = Date.now();
+    const pending = this.store.transactionSync(() => {
+      this.expire(now);
+      const matches = new Map<string, Match>();
+      for (const t of new Map(this.store.kv.list<Ticket>()).values()) {
+        if (t.initializing && t.match && t.until <= now) {
+          matches.set(t.id, t.match);
+          this.store.kv.put(t.p.id, { ...t, until: now + 10000 });
+        }
+      }
+      return [...matches.values()];
+    });
+    this.schedule();
+    await Promise.all(
+      pending.map(async (match) => {
+        try {
+          const room = this.ctx.exports.GameRoomDO.getByName(match.id);
+          await room.init(match);
+          this.initialized(match);
+        } catch (error) {
+          console.error(
+            "Pending match initialization",
+            match.id,
+            String(error),
+          );
+        }
+      }),
+    );
+  }
+  initialized(match: Match) {
+    this.store.transactionSync(() => {
+      for (const p of match.players) {
+        const t = this.store.kv.get<Ticket>(p.id);
+        if (t?.id === match.id && t.initializing) {
+          this.store.kv.put(p.id, {
+            ...t,
+            initializing: false,
+            until: t.joined + 604800000,
+          });
+        }
+      }
+    });
     this.schedule();
   }
   act(
@@ -84,7 +126,8 @@ export class MatchmakerDO extends DurableObject<Env> {
             id: match.id,
             status: "playing",
             match,
-            until: now + 604800000,
+            initializing: true,
+            until: now + 10000,
           });
       };
       if (!t) {
@@ -183,7 +226,9 @@ export class MatchmakerDO extends DurableObject<Env> {
     });
   }
   finish(m: Match) {
-    for (const p of m.players) this.release(p.id, m.id);
+    this.store.transactionSync(() => {
+      for (const p of m.players) this.release(p.id, m.id);
+    });
   }
   release(player: string, id: string) {
     if (this.store.kv.get<Ticket>(player)?.id === id)

@@ -4,7 +4,7 @@ import start from "@tanstack/react-start/server-entry";
 import { Hono } from "hono";
 import { makeAuth, database, identity, initialize } from "./auth";
 import { history, results, user } from "../db/schema";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, lt, or, sql } from "drizzle-orm";
 import type { Player, Question } from "../packages/core";
 import { uuidv7 } from "../packages/uuid";
 export { GameRoomDO } from "./room";
@@ -80,7 +80,9 @@ app.post("/api/:cmd", async (c) => {
     index: number;
     reason?: string;
     takeover?: boolean;
+    connection?: string;
     category?: string;
+    before?: { ended: number; id: string };
   }>();
   if (!body || typeof body !== "object") return c.text("", 400);
   if (!allowed(p.id, 180)) return c.text("", 429);
@@ -94,7 +96,16 @@ app.post("/api/:cmd", async (c) => {
       return c.json(peek);
     }
     if (cmd === "admit") {
-      const admission = await room.admit(p.id, body.takeover === true);
+      const connection =
+        typeof body.connection === "string" &&
+        /^[a-f0-9-]{36}$/.test(body.connection)
+          ? body.connection
+          : undefined;
+      const admission = await room.admit(
+        p.id,
+        body.takeover === true,
+        connection,
+      );
       if (!admission) return c.text("", 403);
       if ("conflict" in admission)
         return c.json({ error: "Pertandingan aktif di perangkat lain." }, 409);
@@ -129,23 +140,55 @@ app.post("/api/:cmd", async (c) => {
     return c.json({ name });
   }
   if (cmd === "history") {
-    if (c.var.anonymous) return c.json({ rows: [], anonymous: true });
+    if (c.var.anonymous)
+      return c.json({ rows: [], more: false, anonymous: true, totals: null });
+    const before =
+      Number.isFinite(body.before?.ended) &&
+      /^[a-f0-9-]{36}$/.test(String(body.before?.id))
+        ? body.before
+        : undefined;
+    const mine = eq(history.player, p.id);
+    const [totals] = await database(db)
+      .select({
+        done: sql<number>`coalesce(sum(${results.phase} = 'completed'), 0)`,
+        win: sql<number>`coalesce(sum(${results.phase} = 'completed' and ${history.score} > ${history.opponent}), 0)`,
+        draw: sql<number>`coalesce(sum(${results.phase} = 'completed' and ${history.score} = ${history.opponent}), 0)`,
+      })
+      .from(history)
+      .innerJoin(results, eq(results.id, history.match))
+      .where(mine);
+    const page = await database(db)
+      .select({
+        id: results.id,
+        ended: results.ended,
+        mode: results.mode,
+        phase: results.phase,
+        score: history.score,
+        opponent: history.opponent,
+      })
+      .from(history)
+      .innerJoin(results, eq(results.id, history.match))
+      .where(
+        and(
+          mine,
+          before &&
+            or(
+              lt(results.ended, before.ended),
+              and(eq(results.ended, before.ended), lt(results.id, before.id)),
+            ),
+        ),
+      )
+      .orderBy(desc(results.ended), desc(results.id))
+      .limit(21);
     return c.json({
       anonymous: false,
-      rows: await database(db)
-        .select({
-          id: results.id,
-          ended: results.ended,
-          mode: results.mode,
-          phase: results.phase,
-          score: history.score,
-          opponent: history.opponent,
-        })
-        .from(history)
-        .innerJoin(results, eq(results.id, history.match))
-        .where(eq(history.player, p.id))
-        .orderBy(desc(results.ended))
-        .limit(20),
+      more: page.length > 20,
+      rows: page.slice(0, 20),
+      totals: {
+        win: totals.win,
+        draw: totals.draw,
+        loss: totals.done - totals.win - totals.draw,
+      },
     });
   }
   if (cmd === "share") {
@@ -254,7 +297,7 @@ app.post("/api/:cmd", async (c) => {
     } catch {
       return c.json({ error: "Data pertandingan tidak konsisten." }, 500);
     }
-    if (live?.end || (!live && (!t.match || Date.now() - t.joined > 10000))) {
+    if (live?.end || (!live && !t.match)) {
       if (attempt === 2)
         return c.json({ error: "Status pertandingan tidak konsisten." }, 500);
       if (t.match) await lobby.finish(t.match);
@@ -268,13 +311,14 @@ app.post("/api/:cmd", async (c) => {
       try {
         await room.init(t.match);
       } catch {
-        await lobby.finish(t.match);
+        // Initialization may have committed despite a failed RPC. Preserve the reservation.
         return c.json(
           { error: "Pertandingan belum bisa dibuat. Coba lagi." },
           500,
         );
       }
     }
+    if (t.match && t.initializing) await lobby.initialized(t.match);
     break;
   }
   if (cmd !== "status")
@@ -367,12 +411,18 @@ export default {
             ? []
             : [
                 env.DB.prepare(
-                  "INSERT OR IGNORE INTO history VALUES(?,?,?,?)",
-                ).bind(p.id, r.id, r.scores[i], r.scores[1 - i]),
+                  "INSERT OR IGNORE INTO history SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM results WHERE id=? AND payload=?)",
+                ).bind(p.id, r.id, r.scores[i], r.scores[1 - i], r.id, payload),
               ],
         ),
       ]);
-      msg.ack();
+      const committed = await env.DB.prepare(
+        "SELECT payload FROM results WHERE id=?",
+      )
+        .bind(r.id)
+        .first<string>("payload");
+      if (committed === payload) msg.ack();
+      else msg.retry();
     }
   },
 };

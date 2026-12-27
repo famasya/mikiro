@@ -824,7 +824,7 @@
 .mk-stat-opponent {
   display: flex;
   width: 100%;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
 }
 .mk-stat-opponent span {
@@ -1379,17 +1379,6 @@
   color: #6844be;
   white-space: nowrap;
 }
-.mk-share-whatsapp {
-  display: block;
-  background: #e2f8e9;
-  color: #17663b;
-  border: 2px solid #84cea0;
-  border-radius: 999px;
-  padding: 12px 16px;
-  font-weight: 800;
-  text-align: center;
-  text-decoration: none;
-}
 .mk-board-content {
   display: flex;
   flex-direction: column;
@@ -1398,6 +1387,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
+  padding-bottom: 12px;
 }
 .mk-board-content > .mk-board-list {
   flex-shrink: 0;

@@ -1,6 +1,6 @@
 import { api, type HistoryRow } from "../online";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 
 export const Route = createFileRoute("/history")({ component: HistoryPage });
@@ -21,21 +21,56 @@ const ICONS: Record<string, string> = {
 };
 const COMPUTER = ["practice", "fallback", "daily"];
 
+const ZERO = { win: 0, draw: 0, loss: 0 };
+type Page = {
+  rows: HistoryRow[];
+  more: boolean;
+  anonymous: boolean;
+  totals: typeof ZERO;
+};
+
 function HistoryPage() {
-  const [data, setData] = useState<{
-    rows: HistoryRow[];
-    anonymous: boolean;
-  } | null>(null);
-  useEffect(() => {
-    api("history")
-      .then((r) => setData({ rows: r.rows ?? [], anonymous: r.anonymous }))
-      .catch(() => setData({ rows: [], anonymous: true }));
+  const [data, setData] = useState<Page | null>(null);
+  const busy = useRef(false);
+  const sentinel = useRef<HTMLParagraphElement>(null);
+  const load = useCallback((before?: HistoryRow) => {
+    if (busy.current) return;
+    busy.current = true;
+    api("history", before && { before: { ended: before.ended, id: before.id } })
+      .then((r) =>
+        setData((prev) => ({
+          rows: [...(before ? (prev?.rows ?? []) : []), ...(r.rows ?? [])],
+          more: !!r.more,
+          anonymous: r.anonymous,
+          totals: r.totals ?? ZERO,
+        })),
+      )
+      .catch(() =>
+        setData(
+          (prev) =>
+            prev ?? { rows: [], more: false, anonymous: true, totals: ZERO },
+        ),
+      )
+      .finally(() => {
+        busy.current = false;
+      });
   }, []);
+  useEffect(() => load(), [load]);
+  const last = data?.rows.at(-1);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !data?.more || !last) return;
+    const io = new IntersectionObserver(
+      ([e]) => e.isIntersecting && load(last),
+      {
+        rootMargin: "200px",
+      },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [data?.more, last, load]);
   const rows = data?.rows ?? [];
-  const done = rows.filter((r) => r.phase === "completed"),
-    w = done.filter((r) => r.score > r.opponent).length,
-    d = done.filter((r) => r.score === r.opponent).length,
-    l = done.length - w - d;
+  const { win: w, draw: d, loss: l } = data?.totals ?? ZERO;
   const days = new Map<string, HistoryRow[]>();
   for (const r of rows) {
     const key = new Date(r.ended).toLocaleDateString("id-ID", {
@@ -146,6 +181,11 @@ function HistoryPage() {
                 </ol>
               </section>
             ))
+          )}
+          {data?.more && (
+            <p ref={sentinel} className="mk-board-note">
+              Memuat…
+            </p>
           )}
         </section>
       </main>

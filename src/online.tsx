@@ -37,6 +37,8 @@ type Reply = {
   image?: string | null;
   message: string;
   rows: HistoryRow[];
+  more?: boolean;
+  totals?: { win: number; draw: number; loss: number } | null;
   board?: BoardData;
   frame?: Frame;
 };
@@ -302,10 +304,17 @@ export function MatchScreen({
   const sock = useRef<WebSocket | null>(null);
   const offset = useRef(0);
   useEffect(() => {
-    let stop = false,
+    const connection = uuidv7();
+    let lastSeen = 0,
+      stop = false,
       retry: number,
       blocked = false,
-      pending = false;
+      pending = false,
+      failures = 0;
+    function retryConnection() {
+      const delay = Math.min(5000, 500 * 2 ** Math.min(failures++, 4));
+      retry = window.setTimeout(connect, delay * (0.8 + Math.random() * 0.2));
+    }
     function block() {
       blocked = true;
       pending = false;
@@ -325,7 +334,7 @@ export function MatchScreen({
           try {
             const frame = (await api("result", { id })).frame;
             if (frame) {
-              blocked = true;
+              blocked = frame.saved;
               pending = false;
               offset.current = frame.now - Date.now();
               T(frame.now);
@@ -333,6 +342,7 @@ export function MatchScreen({
               O(false);
               setConflict(false);
               setConnecting(false);
+              if (!frame.saved) retry = window.setTimeout(connect, 2000);
               return;
             }
           } catch (e) {
@@ -348,7 +358,8 @@ export function MatchScreen({
             if (status !== 409) throw e;
           }
         }
-        permit = (await api("admit", { id, takeover: take })).permit;
+        permit = (await api("admit", { id, takeover: take, connection }))
+          .permit;
         if (!permit) throw Object.assign(new Error(), { status: 403 });
       } catch (e) {
         if (!stop) {
@@ -364,7 +375,7 @@ export function MatchScreen({
             return;
           }
           O(true);
-          if (!blocked) retry = window.setTimeout(connect, 2000);
+          if (!blocked) retryConnection();
         }
         return;
       }
@@ -375,8 +386,11 @@ export function MatchScreen({
       );
       sock.current?.close();
       sock.current = w;
+      lastSeen = performance.now();
       w.onmessage = (e) => {
         if (stop || sock.current !== w) return;
+        lastSeen = performance.now();
+        if (e.data === "pong") return;
         const r: Frame | { type: "takeover" } = JSON.parse(e.data);
         if (!("now" in r)) {
           sock.current = null;
@@ -384,6 +398,7 @@ export function MatchScreen({
           return block();
         }
         blocked = false;
+        failures = 0;
         pending = false;
         offset.current = r.now - Date.now();
         T(r.now);
@@ -399,9 +414,21 @@ export function MatchScreen({
         O(true);
         setConnecting(false);
         if (event.code === 4001) return block();
-        if (!blocked) retry = window.setTimeout(connect, 1000);
+        if (!blocked) retryConnection();
       };
     }
+    const heartbeat = window.setInterval(() => {
+      const w = sock.current;
+      if (!w || blocked || stop) return;
+      if (performance.now() - lastSeen > 15000) {
+        sock.current = null;
+        w.close();
+        pending = false;
+        setConnecting(false);
+        O(true);
+        retryConnection();
+      } else if (w.readyState === WebSocket.OPEN) w.send("ping");
+    }, 5000);
     takeover.current = () => {
       clearTimeout(retry);
       void connect(true);
@@ -410,6 +437,7 @@ export function MatchScreen({
     return () => {
       stop = true;
       clearTimeout(retry);
+      clearInterval(heartbeat);
       sock.current?.close();
       sock.current = null;
     };
@@ -485,8 +513,11 @@ export function MatchScreen({
   const { question: q, index, rows, pick, scores, names, end, phase } = view,
     r = rows[index],
     computer = ["practice", "fallback", "daily"].includes(view.mode);
-  const opponent = computer ? (view.bot?.name ?? "Komputer") : names[1],
-    opponentKind = computer ? "Bot" : "Pemain";
+  const opponent = computer
+    ? view.bot
+      ? `${view.bot.name} (Bot)`
+      : "Komputer"
+    : names[1];
   const daily = view.mode === "daily";
   const shareText = daily
     ? `Skor kuis harian Mikiro-ku ${scores[0]} poin! Coba soal hari ini: ${location.origin}/?daily=1`
@@ -573,7 +604,6 @@ export function MatchScreen({
                 <b>{scores[1]}</b>
                 <span className="mk-stat-opponent">
                   <span>{opponent}</span>
-                  <span>{opponentKind}</span>
                 </span>
               </div>
             </div>
@@ -712,17 +742,6 @@ export function MatchScreen({
                 </button>
               )}
             </div>
-            {phase === "completed" && (
-              <a
-                className="mk-share-whatsapp"
-                href={"https://wa.me/?text=" + encodeURIComponent(shareText)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => void api("share", { id })}
-              >
-                Tantang teman lewat WhatsApp
-              </a>
-            )}
           </div>
         ) : (
           <>
@@ -772,7 +791,7 @@ export function MatchScreen({
                 </span>
               </div>
             )}
-            <section className="mk-quiz-card">
+            <section className="mk-quiz-card" data-round={index + 1}>
               <h3>{q.prompt}</h3>
               <div className="mk-choices">
                 {q.options.map((o, j) => (
@@ -858,7 +877,6 @@ export function Leaderboard({
   duel,
   bot,
   daily,
-  login,
   onActivity,
 }: {
   ready: boolean;
@@ -866,7 +884,6 @@ export function Leaderboard({
   duel: () => void;
   bot: () => void;
   daily: () => void;
-  login: () => void;
   onActivity: (activity: { streak: number; playedToday: boolean }) => void;
 }) {
   const [category, setCategory] = useState<"human" | "bot" | "daily">("human");
@@ -992,12 +1009,14 @@ export function Leaderboard({
                 ? "Masuk atau daftar supaya kemenanganmu ikut dihitung."
                 : "Belum ada juara. Jadilah yang pertama!"}
             </p>
-            <button
-              className="mk-cta-orange is-compact mk-board-action"
-              onClick={anonymous ? login : start}
-            >
-              {anonymous ? "Masuk / Daftar" : actionLabel}
-            </button>
+            {!anonymous && (
+              <button
+                className="mk-cta-orange is-compact mk-board-action"
+                onClick={start}
+              >
+                {actionLabel}
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -1044,14 +1063,6 @@ export function Leaderboard({
                   ? "Masuk atau daftar supaya kemenanganmu ikut dihitung."
                   : "Selesaikan pertandingan untuk masuk peringkat."}
               </p>
-            )}
-            {anonymous && (
-              <button
-                className="mk-cta-orange is-compact mk-board-action"
-                onClick={login}
-              >
-                Masuk / Daftar
-              </button>
             )}
           </>
         )}
