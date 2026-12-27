@@ -1,25 +1,76 @@
-# Mikiro | Real-time trivia game
-Version: 0.3 • 26 December 2026 • Draft for validation
+# Mikiro
 
-[Local setup, authentication, tests and release limits](docs/local.md)
+Mikiro is an original Indonesian real-time trivia game. Two players answer the same 10 multiple-choice questions at the same time. If no human opponent is found after 8 seconds, a player can choose a labeled computer opponent.
 
-Mikiro. An original Indonesian social trivia game inspired by the genre, not a replica of Duel Otak. All content and UI must be original or properly licensed.
+Mikiro is inspired by the quiz-duel genre and is not a replica of Duel Otak. All content and UI are original or properly licensed.
 
-## Read in order
-1. [PRD](PRD-trivia-game.md): product goals, scope, launch gates.
-2. [Gameplay](specs/01-gameplay.md): experience and rules.
-3. [Realtime & matchmaking](specs/02-realtime-matchmaking.md): authoritative match protocol, queues, lifecycle.
-4. [Synthetic opponents](specs/03-opponents.md): bot and replay design, trust.
-5. [Question Factory](specs/04-question-factory.md): grounded generation, validation, curation, difficulty.
-6. [Growth & launch](specs/05-growth-launch.md): acquisition, community events, experiments.
-7. [Analytics](specs/06-analytics.md): event contracts and measurement.
-8. [Architecture & delivery](specs/07-architecture-delivery.md): stack, milestones, testing, operations.
+Status: pre-beta. Runs locally. Production deployment is not set up, and no cloud resources have been provisioned.
 
-## Decision status
-Requirements are proposed for founder approval. Numeric goals, budgets, game timing and technical choices are experimental defaults, not verified market benchmarks. The PRD defines the product; specialist specs define implementation details. Resolve conflicts in favor of the PRD's outcome and trust requirements, then update the affected spec.
+## Features
 
-## v0.2 change log
-Indonesia-first distribution, global-ready contracts. All seven specs revised. Alpha remains id-ID only, one deployment region, one public queue, 2,000 reviewed items. English content, cross-language public pairing and additional infrastructure are gated, not MVP deliverables. PRD and specialist specs share these constraints. See PRD section 9 for expansion gates.
+- Guest play: no sign-up needed for the first match. Accounts (email or Google) are optional.
+- Live 1v1 matches with an authoritative server. Each question has 8 seconds to answer. Correct answers score 100 to 150 points, based on answer speed.
+- Matchmaking: a public queue that offers a computer opponent after 8 seconds, and private rooms with invite links.
+- Practice and daily quiz modes.
+- Match history, question reports, and quarantine for reported questions.
+- Admin dashboard at `/admin`: stats, question accuracy, import, translation, and reports.
 
-## v0.3 change log
-Cloudflare-native deployment replaces the Node/PostgreSQL baseline. Product scope and Indonesia-first expansion gates remain unchanged. SPEC 07 is the infrastructure authority, including ADRs, limits, cost and release gates. No cloud resources have been provisioned. Pricing snapshot: 2026-12-26; refresh before deployment.
+## Tech stack
+
+- Frontend: React 19, TanStack Start and Router, Tailwind CSS, Vite.
+- Backend: Cloudflare Workers with Hono. Durable Objects with SQLite for matchmaking (`MatchmakerDO`) and match state (`GameRoomDO`).
+- Data: D1 (via Drizzle ORM), Queues for result processing, R2 for evidence storage.
+- Auth: Better Auth, with guest sessions and optional Google OAuth.
+- Question translation: OpenRouter through the AI SDK.
+
+## Getting started
+
+Requirements: Node 24 and pnpm.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open http://localhost:5173. The first run creates `.dev.vars` with local secrets. Set `ADMIN_EMAILS` in `.dev.vars` to access the admin dashboard. To play as two people, use two separate browser profiles. Tabs in the same profile share one account.
+
+For full setup details (Google OAuth, admin access, translation keys, local database), see [docs/local.md](docs/local.md). The guide is in Indonesian.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | Initialize local secrets and start the dev server |
+| `pnpm build` | Build the Worker bundle and Cloudflare types |
+| `pnpm check` | Type-check with `tsc --noEmit` |
+| `pnpm test` | Run unit tests (`node --test`) |
+| `pnpm test:e2e` | Run end-to-end scripts against a running local server. Requires Chrome. |
+| `pnpm db:generate` | Generate Drizzle migrations after schema changes |
+
+Run `pnpm exec drizzle-kit check` to validate migrations.
+
+## Project layout
+
+```text
+src/        UI routes and components (TanStack Start)
+edge/       Worker entry (Hono routes), Durable Objects, admin and auth handlers
+packages/   Question catalog and generation, game rules, growth helpers
+db/         Drizzle schema and SQL migrations
+tests/      Unit tests (*.test.mjs) and e2e scripts
+scripts/    Local setup helpers
+```
+
+Cloudflare bindings are defined in `cloudflare.config.ts`. Each environment needs its own D1 database, queue, DLQ, R2 bucket, and secrets. Deployment is not automated.
+
+## Documentation
+
+- [PRD](PRD-trivia-game.md): product goals, scope, and launch gates.
+- [Local setup](docs/local.md): running, accounts, and limits before beta (Indonesian).
+- [State invariants](INVARIANTS.md): rules for matchmaking, room state, and identity that the code must keep.
+- [Specs](specs/): gameplay, realtime matchmaking, opponents, question factory, growth, analytics, and architecture. These are proposals. Where a spec conflicts with the PRD, the PRD wins.
+
+## Limits before beta
+
+Not yet built or verified: email verification and account recovery, self-service account deletion, source review for questions, AI workflows, competitive ratings, match replays, community events, and notifications. Load tests, failure-recovery tests, data retention review, and testing on real devices are also still pending.
+
+Question content has not had a fact audit, license review, or language equivalence check for publication.
